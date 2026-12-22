@@ -1,0 +1,1778 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-edition="free" data-ready="0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>BoothMargin — Pop-up &amp; Food Truck P&amp;L Calculator (Free)</title>
+<style>
+/* BoothMargin — dark slate + emerald / amber fintech dashboard */
+:root{
+  --bg:#070f1a; --panel:#0f1d30; --panel2:#12233a; --panel3:#16293f;
+  --line:#22364f; --line2:#2d4666;
+  --text:#e9f1fb; --muted:#8ea4c0; --dim:#6b819e;
+  --em:#34d399; --em2:#10b981; --em-soft:rgba(52,211,153,.12); --em-line:rgba(52,211,153,.42);
+  --am:#fbbf24; --am-soft:rgba(251,191,36,.12); --am-line:rgba(251,191,36,.42);
+  --red:#f87171; --red-soft:rgba(248,113,113,.12); --red-line:rgba(248,113,113,.44);
+  --input:#0a1728; --shadow:0 18px 44px rgba(0,0,0,.38);
+  --paper:#ffffff; --paper-ink:#0f1c2e;
+  --radius:14px;
+}
+html[data-theme="light"]{
+  --bg:#edf1f7; --panel:#ffffff; --panel2:#f4f7fb; --panel3:#eaf0f7;
+  --line:#d8e1ed; --line2:#bfcfe2;
+  --text:#0f1c2e; --muted:#566981; --dim:#78899f;
+  --em:#059669; --em2:#047857; --em-soft:rgba(5,150,105,.10); --em-line:rgba(5,150,105,.38);
+  --am:#b45309; --am-soft:rgba(180,83,9,.10); --am-line:rgba(180,83,9,.36);
+  --red:#dc2626; --red-soft:rgba(220,38,38,.09); --red-line:rgba(220,38,38,.36);
+  --input:#ffffff; --shadow:0 12px 30px rgba(15,28,46,.10);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; font-family:"Inter","SF Pro Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-size:15px; line-height:1.45; color:var(--text); background:var(--bg);
+  background-image:
+    radial-gradient(900px 420px at 8% -8%, rgba(52,211,153,.10), transparent 62%),
+    radial-gradient(820px 420px at 102% 2%, rgba(251,191,36,.07), transparent 60%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+html[data-theme="light"] body{background-image:
+    radial-gradient(900px 420px at 8% -8%, rgba(5,150,105,.09), transparent 62%),
+    radial-gradient(820px 420px at 102% 2%, rgba(180,83,9,.06), transparent 60%);}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none !important}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.hint{color:var(--dim);font-size:12.5px;line-height:1.45}
+.pos{color:var(--em)} .neg{color:var(--red)} .amb{color:var(--am)}
+
+/* ---------- layout ---------- */
+#app{max-width:1220px;margin:0 auto;padding:0 20px 40px}
+.topbar{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 0 10px;margin:0 -4px 4px;
+  background:linear-gradient(180deg, var(--bg) 62%, rgba(0,0,0,0));
+}
+html[data-theme="dark"] .topbar{background:linear-gradient(180deg, #070f1a 66%, rgba(7,15,26,0));backdrop-filter:blur(8px)}
+html[data-theme="light"] .topbar{background:linear-gradient(180deg, #edf1f7 66%, rgba(237,241,247,0));backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;color:#06131f;
+  background:linear-gradient(135deg,#5eead4 0%,#34d399 46%,#fbbf24 100%);box-shadow:0 8px 22px rgba(52,211,153,.30)}
+.brandtext{display:flex;flex-direction:column;line-height:1.12;min-width:0}
+.brandname{font-size:19px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+.brandsub{font-size:9.5px;font-weight:700;letter-spacing:1.7px;color:var(--muted);white-space:nowrap}
+.top-actions{display:flex;align-items:center;gap:6px;flex:none}
+.plan-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;letter-spacing:.8px;
+  padding:5px 9px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--muted);white-space:nowrap}
+.plan-badge #planName{color:var(--am)}
+.plan-badge.pro{border-color:var(--em-line);background:var(--em-soft)}
+.plan-badge.pro #planName{color:var(--em)}
+.plan-detail{font-weight:600;letter-spacing:0;color:var(--muted)}
+.iconbtn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel);color:var(--muted);font-size:17px;line-height:1;flex:none;padding:0}
+.iconbtn:hover:not(:disabled){color:var(--text);border-color:var(--line2)}
+.iconbtn:disabled{opacity:.38;cursor:default}
+.iconbtn.small{width:28px;height:28px;font-size:14px}
+.iconbtn.danger:hover{color:var(--red);border-color:var(--red-line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;border:1px solid var(--line2);
+  background:var(--panel2);color:var(--text);font-weight:700;font-size:13.5px;padding:9px 14px;white-space:nowrap;
+  transition:border-color .12s, background .12s, transform .06s}
+.btn:hover{border-color:var(--em-line)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,#34d399,#10b981);border-color:transparent;color:#04211a;
+  box-shadow:0 8px 20px rgba(16,185,129,.28)}
+html[data-theme="light"] .btn.primary{color:#fff;background:linear-gradient(135deg,#059669,#047857)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent}
+.btn.small{padding:6px 11px;font-size:12.5px;border-radius:9px}
+.btn.tiny{padding:5px 9px;font-size:12px;border-radius:8px}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.45;cursor:default}
+
+/* ---------- hero ---------- */
+#hero{margin:2px 0 12px}
+.hero-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12.5px;color:var(--muted);margin:0 2px 9px}
+.hero-line b{color:var(--text);font-weight:700}
+.hero-line .dot{width:4px;height:4px;border-radius:50%;background:var(--dim);display:inline-block}
+.stat-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:10px}
+.stat-grid.five{grid-template-columns:1.3fr 1fr 1fr 1fr 1fr}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px 11px;min-width:0;position:relative;overflow:hidden}
+.stat.main{border-color:var(--em-line);background:
+  linear-gradient(135deg, var(--em-soft), transparent 62%), var(--panel)}
+.stat.main.loss{border-color:var(--red-line);background:linear-gradient(135deg, var(--red-soft), transparent 62%), var(--panel)}
+.stat .lab{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .val{font-size:24px;font-weight:800;letter-spacing:-.5px;margin-top:3px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat.main .val{font-size:31px}
+.stat .sub{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .bar{height:5px;border-radius:99px;background:var(--panel3);margin-top:8px;overflow:hidden}
+.stat .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#34d399,#fbbf24)}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;letter-spacing:.5px;padding:2px 7px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap;text-transform:uppercase}
+.pill.good{color:var(--em);border-color:var(--em-line);background:var(--em-soft)}
+.pill.bad{color:var(--red);border-color:var(--red-line);background:var(--red-soft)}
+.pill.warn{color:var(--am);border-color:var(--am-line);background:var(--am-soft)}
+.pill.plain{text-transform:none;letter-spacing:0;font-weight:600;font-size:11.5px}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:700;font-size:13px;
+  padding:8px 13px;border-radius:999px;white-space:nowrap}
+.tab:hover{color:var(--text);border-color:var(--line2)}
+.tab.on{background:linear-gradient(135deg,var(--em),#10b981);border-color:transparent;color:#04211a;box-shadow:0 6px 16px rgba(16,185,129,.25)}
+html[data-theme="light"] .tab.on{color:#fff}
+.tab.locked{color:var(--dim)}
+.tab.locked.on{background:var(--panel2);color:var(--text);border-color:var(--em-line);box-shadow:none}
+.lockmini{font-size:10px;opacity:.85}
+
+/* ---------- panels & cards ---------- */
+.tabpanel{display:none;animation:fadein .16s ease}
+.tabpanel.on{display:block}
+@keyframes fadein{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
+.panel-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:2px 2px 12px}
+.panel-head h2{font-size:21px;font-weight:800;letter-spacing:-.3px}
+.panel-head p{font-size:13px;max-width:640px;margin-top:3px}
+.head-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;margin-bottom:12px;min-width:0}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.card h3{font-size:15px;font-weight:800;letter-spacing:-.1px}
+.card-head p{font-size:12.5px;margin-top:2px}
+.card-head .head-actions{align-self:center}
+.section-note{font-size:12.5px;color:var(--muted);margin-top:8px}
+
+/* ---------- fields ---------- */
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld>span{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=text],input[type=number],input[type=date],select{
+  width:100%;min-width:0;background:var(--input);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:14px;font-weight:600;
+  outline:none;transition:border-color .12s, box-shadow .12s}
+input:focus,select:focus{border-color:var(--em-line);box-shadow:0 0 0 3px var(--em-soft)}
+input::placeholder{color:var(--dim);font-weight:500}
+select{appearance:none;-webkit-appearance:none;padding-right:28px;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 15px) 51%,calc(100% - 10px) 51%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.inp-wrap{position:relative;display:flex;align-items:center}
+.inp-wrap input{padding-right:30px}
+.inp-wrap i{position:absolute;right:10px;font-style:normal;font-size:12px;font-weight:700;color:var(--dim);pointer-events:none}
+.inp-wrap.lead input{padding-left:22px;padding-right:10px}
+.inp-wrap.lead i{left:10px;right:auto}
+.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fgrid .span2{grid-column:span 2}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.chip{font-size:11.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.chip b{color:var(--text);font-weight:800}
+
+/* ---------- event switcher ---------- */
+#eventBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.eb-left{display:flex;flex-direction:column;min-width:0}
+.eb-lab{font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.eb-left b{font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.eb-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.eb-select{width:100%;min-width:230px;max-width:100%}
+.event-switch{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+
+/* ---------- fixed costs rows ---------- */
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 132px 34px;gap:8px;align-items:center;margin-bottom:7px}
+.frow .inp-wrap input{text-align:right;padding-right:16px;font-variant-numeric:tabular-nums}
+.fixed-total{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
+.fixed-total span{font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.fixed-total b{font-size:22px;font-weight:800;color:var(--am);font-variant-numeric:tabular-nums}
+.quickadd{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:11px;border-top:1px dashed var(--line)}
+.qa-lab{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--dim)}
+.chipbtn{font-size:12px;font-weight:700;color:var(--muted);border:1px dashed var(--line2);background:transparent;border-radius:999px;padding:4px 10px}
+.chipbtn:hover{color:var(--em);border-color:var(--em-line);border-style:solid}
+
+/* ---------- menu cards ---------- */
+.menu-grid{display:flex;flex-direction:column;gap:11px}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px 12px;min-width:0}
+.mc-top{display:grid;grid-template-columns:minmax(0,1fr) 150px 32px;gap:8px;align-items:center;margin-bottom:9px}
+.mc-name{font-size:15.5px;font-weight:800}
+.mc-row{display:grid;grid-template-columns:110px 96px minmax(0,170px) minmax(0,150px) minmax(90px,1fr);gap:8px;align-items:end}
+.mc-stat{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mc-stat span{font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-stat b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mc-badge-cell{align-self:end;padding-bottom:3px;justify-self:end}
+.badge{display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;letter-spacing:.4px;padding:3px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+.badge.good{color:var(--em);border-color:var(--em-line);background:var(--em-soft)}
+.badge.warn{color:var(--am);border-color:var(--am-line);background:var(--am-soft)}
+.badge.bad{color:var(--red);border-color:var(--red-line);background:var(--red-soft)}
+.parts{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+.parts-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.parts-head>span:first-child{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.parts-head .costline{font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.parts-head .costline b{color:var(--text)}
+.prow{display:grid;grid-template-columns:104px minmax(0,1.6fr) 74px 54px 78px 82px 66px 28px;gap:6px;align-items:center;margin-bottom:5px}
+.prow input,.prow select{padding:6px 8px;font-size:13px;border-radius:8px}
+.prow select{padding-right:22px;background-position:calc(100% - 11px) 51%,calc(100% - 7px) 51%}
+.prow .pcost{font-size:12.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;padding-right:2px;white-space:nowrap}
+.prow .pcell{display:flex;flex-direction:column;min-width:0}
+.prow .pcell::before{content:attr(data-l);display:none;font-size:9.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--dim);margin-bottom:1px}
+.prow.phead{display:grid;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--dim);margin-bottom:3px}
+.parts-actions{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.settings-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.settings-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.count-pill{font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.count-pill b{color:var(--text)}
+
+/* ---------- stat rows / kpis ---------- */
+.kpi-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 13px;min-width:0}
+.kpi .lab{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);line-height:1.25}
+.kpi .val{font-size:22px;font-weight:800;letter-spacing:-.4px;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .sub{font-size:11.5px;color:var(--muted);margin-top:1px}
+.kpi.hi{border-color:var(--em-line);background:linear-gradient(150deg,var(--em-soft),transparent 70%),var(--panel)}
+.kpi.warn{border-color:var(--am-line);background:linear-gradient(150deg,var(--am-soft),transparent 70%),var(--panel)}
+.kpi.bad{border-color:var(--red-line);background:linear-gradient(150deg,var(--red-soft),transparent 70%),var(--panel)}
+.profit-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ps{min-width:0}
+.ps span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);line-height:1.25}
+.ps b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---------- tables ---------- */
+.tw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+table.dt{width:100%;border-collapse:collapse;font-size:13px}
+.dt th{font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);text-align:right;padding:7px 8px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.dt td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.dt th:first-child,.dt td:first-child{text-align:left;white-space:normal;min-width:120px}
+.dt tr:last-child td{border-bottom:none}
+.dt tr.total td{border-top:1px solid var(--line2);font-weight:800}
+.dt .itname{display:flex;flex-direction:column;gap:1px;font-weight:700}
+.dt .itname small{font-size:10.5px;font-weight:700;color:var(--dim);letter-spacing:.3px}
+.dt .subrow td{color:var(--muted);font-weight:500}
+.dt td.hl{font-weight:800}
+.dt tr.best td{background:var(--em-soft)}
+th.sortable{cursor:pointer}
+
+/* ---------- charts ---------- */
+.chart-card .legend{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:11.5px;font-weight:600;color:var(--muted);max-width:420px}
+.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.legend i.dash{background-image:linear-gradient(90deg,var(--red) 55%,transparent 55%);background-size:6px 3px;background-color:transparent}
+.legend i.dot{width:9px;height:9px;border-radius:50%}
+.chart{width:100%}
+.chart svg{display:block;width:100%;height:auto;max-width:900px;margin:0 auto;overflow:visible}
+.chart text{font-family:inherit}
+.insight-card{border-left:3px solid var(--am)}
+.insight-list{display:flex;flex-direction:column;gap:7px;font-size:13.5px}
+.insight-list li{margin:0}
+
+/* ---------- scenarios ---------- */
+.scen-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:12px}
+.scard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 15px;min-width:0;position:relative}
+.scard.normal{border-color:var(--em-line);box-shadow:0 0 0 1px var(--em-soft) inset}
+.scard.rain{border-color:rgba(248,113,113,.30)}
+.sc-head{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.sc-ico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:17px;background:var(--panel3);flex:none}
+.sc-head div{display:flex;flex-direction:column;line-height:1.2;min-width:0;flex:1}
+.sc-head b{font-size:14.5px;font-weight:800;white-space:nowrap}
+.sc-head .muted{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-net{font-size:31px;font-weight:800;letter-spacing:-.6px;font-variant-numeric:tabular-nums;line-height:1.15}
+.sc-net-sub{font-size:11.5px;color:var(--muted);margin-bottom:9px}
+.sc-rows{display:flex;flex-direction:column;gap:0;border-top:1px dashed var(--line);padding-top:8px}
+.sc-rows div{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:3.5px 0}
+.sc-rows span{color:var(--muted)}
+.sc-rows b{font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ---------- shopping ---------- */
+.shop-row{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.shop-row .fld{flex:1 1 260px;max-width:420px}
+.shop-totals{display:flex;gap:16px;flex-wrap:wrap}
+.shopt{display:flex;flex-direction:column;line-height:1.15}
+.shopt span{font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.shopt b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.shop-group{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:12px 8px 5px;border-bottom:1px solid var(--line2)}
+.shop-empty{padding:16px 8px;color:var(--muted);font-size:13px}
+
+/* ---------- reports ---------- */
+.report-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.rcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 13px;color:var(--text)}
+.rcard:hover{border-color:var(--em-line)}
+.rcard.on{border-color:var(--em-line);background:linear-gradient(150deg,var(--em-soft),transparent 70%),var(--panel2)}
+.rcard .rn{font-size:10.5px;font-weight:800;letter-spacing:1px;color:var(--am)}
+.rcard b{font-size:13.5px;font-weight:800}
+.rcard span:last-child{font-size:11.5px;color:var(--muted);line-height:1.4}
+.export-grid{display:flex;flex-wrap:wrap;gap:8px}
+#printMode{width:auto;min-width:220px}
+.paper-wrap{background:#dfe6f0;border-radius:12px;padding:12px;overflow-x:auto;max-width:100%}
+html[data-theme="dark"] .paper-wrap{background:#1a2940}
+.report{background:#fff;color:#0f1c2e;border-radius:4px;padding:26px 28px 20px;max-width:820px;margin:0 auto;font-size:12px;line-height:1.42;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.report *{box-sizing:border-box}
+.r-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid #0f1c2e;padding-bottom:8px;margin-bottom:12px}
+.r-brand{display:flex;align-items:center;gap:8px}
+.r-logo{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:linear-gradient(135deg,#5eead4,#34d399 50%,#fbbf24);color:#06131f}
+.r-brand div{display:flex;flex-direction:column;line-height:1.15}
+.r-brand b{font-size:13px;font-weight:800;letter-spacing:-.1px}
+.r-brand span{font-size:8.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#64748b}
+.r-meta{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25}
+.r-meta b{font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#0f766e}
+.r-meta span{font-size:8.5px;color:#64748b}
+.r-title{font-size:23px;font-weight:800;letter-spacing:-.4px;line-height:1.1}
+.r-sub{font-size:10.5px;color:#475569;margin-top:3px}
+.r-h2{font-size:11px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:#0f766e;margin:15px 0 6px;padding-bottom:3px;border-bottom:1px solid #cbd5e1;break-after:avoid;page-break-after:avoid}
+.r-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:11px}
+.r-kpi{border:1px solid #cbd5e1;border-radius:6px;padding:7px 8px;background:#f8fafc}
+.r-kpi.hi{background:#ecfdf5;border-color:#6ee7b7}
+.r-kpi.bad{background:#fef2f2;border-color:#fca5a5}
+.r-kpi span{display:block;font-size:7.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#64748b}
+.r-kpi b{display:block;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:1px}
+.r-kpi small{display:block;font-size:8.5px;color:#64748b}
+.r-chart{margin-top:4px}
+.r-chart svg{width:100%;height:auto;max-width:720px;display:block;margin:0 auto}
+.r-chart text{font-family:inherit}
+.r-legend{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:8.5px;color:#475569;margin-top:2px}
+.r-legend span{display:inline-flex;align-items:center;gap:4px}
+.r-legend i{width:12px;height:2px;display:inline-block;border-radius:1px}
+.r-legend i.dash{background-image:linear-gradient(90deg,#dc2626 55%,transparent 55%);background-size:5px 2px}
+.r-legend i.dot{width:7px;height:7px;border-radius:50%}
+table.rt{width:100%;border-collapse:collapse;font-size:10.5px}
+.rt th{font-size:8px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#475569;text-align:right;padding:4px 6px;border-bottom:1px solid #94a3b8;white-space:nowrap}
+.rt td{padding:4.5px 6px;border-bottom:1px solid #e2e8f0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:#0f1c2e}
+.rt th:first-child,.rt td:first-child{text-align:left;white-space:normal}
+.rt tr.grp td{font-weight:800;background:#f1f5f9}
+.rt tr.ind td{padding-left:16px;color:#334155}
+.rt tr.tot td{font-weight:800;border-top:1.5px solid #0f1c2e;border-bottom:none;font-size:11.5px}
+.rt tr.best td{background:#ecfdf5}
+.rt .muted{color:#64748b}
+.rt small{color:#64748b}
+.r-note{font-size:8.5px;color:#64748b;margin-top:6px;line-height:1.45}
+.r-foot{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #cbd5e1;margin-top:16px;padding-top:6px;font-size:8px;color:#64748b}
+.report .pos{color:#047857}
+.report .neg{color:#b91c1c}
+.report .amb{color:#b45309}
+.rt.tight{font-size:9.2px}
+.rt.tight th{font-size:7px;padding:3px 3px}
+.rt.tight td{padding:3.5px 3px}
+.r-checks{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px}
+.r-checks.one{grid-template-columns:1fr}
+.r-check{display:flex;align-items:flex-start;gap:6px;font-size:10px;padding:2.5px 0;border-bottom:1px dotted #e2e8f0}
+.r-box{width:9px;height:9px;border:1.2px solid #475569;border-radius:2px;flex:none;margin-top:1.5px}
+.r-price-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.r-price{border:1.5px solid #0f1c2e;border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.r-price .n{font-size:12.5px;font-weight:800}
+.r-price .c{font-size:8px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#0f766e}
+.r-price .p{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.r-price .m{display:block;font-size:8px;color:#64748b;text-align:right}
+.r-bundle{border:1px dashed #94a3b8;border-radius:8px;padding:8px 10px;margin-bottom:6px}
+.r-bundle b{font-size:11px}
+.r-bundle .row{display:flex;justify-content:space-between;gap:8px;font-size:9.5px;color:#334155;margin-top:2px}
+.r-bars{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+.r-bar-row{display:grid;grid-template-columns:150px 1fr 70px;gap:8px;align-items:center;font-size:9.5px}
+.r-bar-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.r-bar-track{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;position:relative}
+.r-bar-fill{height:100%;background:#10b981;border-radius:99px}
+.r-bar-fill.neg{background:#ef4444}
+.r-bar-row .vv{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.r-pb{page-break-before:always;break-before:page}
+.r-avoid{page-break-inside:avoid;break-inside:avoid}
+
+/* ---------- locked panels (Free) ---------- */
+.lockpanel{background:var(--panel);border:1px dashed var(--line2);border-radius:16px;padding:30px 24px;text-align:center;max-width:640px;margin:14px auto 0;display:flex;flex-direction:column;align-items:center;gap:9px}
+.lockicon{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:24px;background:var(--am-soft);border:1px solid var(--am-line)}
+.lockpanel h2{font-size:20px;font-weight:800}
+.lockpanel p{font-size:13.5px;max-width:470px}
+.locklist{list-style:none;margin:4px 0 6px;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--text);text-align:left}
+.locklist li{display:flex;gap:7px;align-items:flex-start}
+.locklist li::before{content:"✓";color:var(--em);font-weight:800;flex:none}
+.locked-card{position:relative;overflow:hidden}
+.locked-card .tease{filter:blur(2.2px);opacity:.55;pointer-events:none;user-select:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.locked-card .tease div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2)}
+.locked-card .tease b{display:block;font-size:20px;font-weight:800}
+.locked-card .tease span{font-size:11px;color:var(--muted)}
+.locked-card .lockover{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.locked-card .lockover p{font-size:12.5px;color:var(--muted);max-width:440px}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,8,16,.72);backdrop-filter:blur(3px)}
+.modal-card{position:relative;width:100%;max-width:480px;max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow)}
+.modal-x{position:absolute;top:12px;right:12px}
+.up-badge{display:inline-flex;font-size:10px;font-weight:800;letter-spacing:1.4px;color:#04211a;background:linear-gradient(135deg,#5eead4,#fbbf24);border-radius:999px;padding:4px 9px;margin-bottom:8px}
+html[data-theme="light"] .up-badge{color:#3b1d00}
+.modal-card h3{font-size:20px;font-weight:800;letter-spacing:-.3px;line-height:1.2}
+.modal-card .lead{font-size:13px;color:var(--muted);margin-top:5px}
+.modal-reason{font-size:12.5px;font-weight:700;color:var(--am);margin-top:8px}
+.up-list{list-style:none;margin:11px 0 10px;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13px}
+.up-list li{display:flex;gap:7px;align-items:flex-start}
+.up-list li::before{content:"✓";color:var(--em);font-weight:800;flex:none}
+.up-price{display:flex;align-items:baseline;gap:8px;margin:4px 0 12px}
+.up-price b{font-size:30px;font-weight:800;letter-spacing:-.6px}
+.up-price span{font-size:12px;color:var(--muted)}
+.up-actions{display:flex;gap:8px;flex-wrap:wrap}
+.up-actions .btn{flex:1 1 150px}
+.up-note{font-size:11.5px;color:var(--dim);margin-top:11px;line-height:1.5}
+.up-note code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;background:var(--panel3);padding:1px 5px;border-radius:5px;color:var(--text)}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);z-index:90;background:#0f1c2e;color:#e9f1fb;border:1px solid var(--em-line);
+  border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .18s, transform .18s;box-shadow:0 12px 30px rgba(0,0,0,.35);max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+html[data-theme="light"] #toast{background:#0f1c2e;color:#fff}
+
+/* ---------- footer ---------- */
+.foot{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim);line-height:1.6}
+.foot b{color:var(--muted);font-weight:700}
+.foot .sep{margin:0 5px;opacity:.6}
+
+/* ---------- event library (Pro) ---------- */
+.ev-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.evcard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-width:0}
+.evcard.on{border-color:var(--em-line);background:linear-gradient(150deg,var(--em-soft),transparent 70%),var(--panel2)}
+.ev-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.ev-top b{font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.ev-top small{font-size:11px;color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-nums{display:flex;gap:14px;margin-top:8px;flex-wrap:wrap}
+.ev-nums div{display:flex;flex-direction:column;line-height:1.15}
+.ev-nums span{font-size:9.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--dim)}
+.ev-nums b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.ev-acts{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+.hbar-list{display:flex;flex-direction:column;gap:7px}
+.hbar-row{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) 76px;gap:9px;align-items:center;font-size:12.5px}
+.hbar-row .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar-track{height:12px;border-radius:99px;background:var(--panel3);overflow:hidden}
+.hbar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#34d399,#10b981)}
+.hbar-fill.neg{background:linear-gradient(90deg,#f87171,#ef4444)}
+.hbar-row .vv{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* ---------- goal ---------- */
+.goal-grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
+.goal-out{display:flex;flex-direction:column;gap:10px;min-width:0}
+.goal-verdict{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;font-weight:700}
+.goal-levers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.lever{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 11px;min-width:0}
+.lever .ll{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);line-height:1.25}
+.lever .lv{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
+.lever .ls{font-size:11px;color:var(--muted);margin-top:1px;line-height:1.35}
+.goal-bar{height:8px;border-radius:99px;background:var(--panel3);overflow:hidden;position:relative}
+.goal-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#34d399,#fbbf24)}
+.goal-mark{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* ---------- print ---------- */
+#printRoot{display:none}
+@page{size:Letter;margin:11mm}
+@media print{
+  html,body{background:#fff !important}
+  body{background-image:none !important}
+  #app,#modal,#toast{display:none !important}
+  #printRoot{display:block !important;color:#0f1c2e;background:#fff}
+  #printRoot .report{box-shadow:none;border-radius:0;max-width:none;margin:0;padding:0;font-size:11.5px}
+  #printRoot .r-pb{page-break-before:always;break-before:page}
+  #printRoot .r-avoid{page-break-inside:avoid;break-inside:avoid}
+  *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:1060px){
+  .stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stat.main{grid-column:span 1}
+  .kpi-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fgrid .span2{grid-column:span 2}
+  .goal-grid{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .prow{grid-template-columns:84px minmax(0,1fr) 66px 46px 68px 72px 56px 26px;gap:4px}
+  .prow input,.prow select{padding:5px 6px;font-size:12px}
+  .scen-grid{grid-template-columns:1fr}
+  .ev-grid{grid-template-columns:1fr}
+  .goal-levers{grid-template-columns:1fr}
+  .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .profit-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:720px){
+  #app{padding:0 12px 32px}
+  body{font-size:14px}
+  .brandname{font-size:17px}
+  .brandsub{font-size:8.5px;letter-spacing:1.2px}
+  .plan-detail{display:none}
+  .topbar{gap:6px;padding-top:9px}
+  .stat-grid,.stat-grid.five{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat.main{grid-column:span 2}
+  .stat .val{font-size:21px}
+  .stat.main .val{font-size:29px}
+  .kpi-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi-row .kpi:last-child:nth-child(odd){grid-column:span 2}
+  .fgrid,.settings-grid,.settings-grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fgrid .span2{grid-column:span 2}
+  .mc-top{grid-template-columns:minmax(0,1fr) 32px}
+  .mc-top select{grid-column:1;grid-row:2}
+  .mc-top .iconbtn{grid-column:2;grid-row:1}
+  .mc-row{grid-template-columns:1fr 1fr;gap:8px}
+  .mc-stat{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:6px 8px}
+  .mc-badge-cell{align-self:stretch;padding:0;display:flex;align-items:center}
+  .prow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px 6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-bottom:7px;min-width:0}
+  .prow.phead{display:none}
+  .prow .pcell::before{display:block}
+  .prow .pcell.k{grid-column:1 / span 2;grid-row:1}
+  .prow .pcell.wide{grid-column:3 / span 5;grid-row:1}
+  .prow .pcell.del{grid-column:8 / span 1;grid-row:1;justify-content:flex-end}
+  .prow .pcell.del .iconbtn{width:100%;height:32px}
+  .prow .pcell[data-l="Per serve"]{grid-column:1 / span 2;grid-row:2}
+  .prow .pcell[data-l="Unit"]{grid-column:3 / span 2;grid-row:2}
+  .prow .pcell[data-l="Pack qty"]{grid-column:5 / span 2;grid-row:2}
+  .prow .pcell[data-l="Pack $"]{grid-column:7 / span 2;grid-row:2}
+  .prow .pcost{grid-column:1 / span 8;grid-row:3;text-align:right;padding:0}
+  .report-grid{grid-template-columns:1fr 1fr}
+  .paper-wrap{padding:7px}
+  .report{padding:16px 14px 14px}
+  .r-kpis{grid-template-columns:repeat(2,1fr)}
+  .r-price-grid{grid-template-columns:1fr}
+  .r-checks{grid-template-columns:1fr}
+  .r-bar-row{grid-template-columns:90px 1fr 64px}
+  .hbar-row{grid-template-columns:96px minmax(0,1fr) 66px;gap:6px}
+  .frow{grid-template-columns:minmax(0,1fr) 104px 30px}
+  .fixed-total{align-items:flex-end}
+  .panel-head h2{font-size:19px}
+  .sc-net{font-size:27px}
+  .shop-row{flex-direction:column;align-items:stretch}
+  .shop-row .fld{max-width:none}
+  #printMode{min-width:0;width:100%}
+  .card-head .head-actions{width:100%}
+  .card-head .head-actions #btnPrint{flex:1}
+  .eb-actions{width:100%}
+  .event-switch{width:100%}
+  .eb-select{flex:1 1 100%;min-width:0}
+  .tab{font-size:12.5px;padding:7px 11px}
+  .hero-line{font-size:11.5px}
+  .report .r-title{font-size:19px}
+  .lockpanel{padding:22px 15px}
+  .modal-card{padding:18px 15px 15px}
+}
+@media (max-width:430px){
+  .top-actions{gap:4px}
+  .iconbtn{width:31px;height:31px}
+  .brand{gap:8px}
+  .stat .val{font-size:19px}
+  .stat.main .val{font-size:26px}
+  .kpi .val{font-size:19px}
+  .mc-row{grid-template-columns:1fr 1fr}
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+<header class="topbar">
+  <div class="brand">
+    <span class="logo"><svg viewBox="0 0 40 40" width="22" height="22" aria-hidden="true"><path d="M7 17 L11 7 h18 l4 10 z" fill="currentColor"/><rect x="10" y="27" width="5" height="7" rx="1.2" fill="currentColor"/><rect x="17.5" y="22" width="5" height="12" rx="1.2" fill="currentColor"/><rect x="25" y="18" width="5" height="16" rx="1.2" fill="currentColor"/></svg></span>
+    <div class="brandtext"><span class="brandname">BoothMargin</span><span class="brandsub">POP-UP P&amp;L KIT · OFFLINE</span></div>
+  </div>
+  <div class="top-actions">
+    <span class="plan-badge" id="planBadge"><span id="planName">FREE</span><span class="plan-detail" id="planDetail"> · 4 items · 1 event</span></span>
+    <button type="button" class="iconbtn" id="btnUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button type="button" class="iconbtn" id="btnRedo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    <button type="button" class="iconbtn" id="btnTheme" title="Switch to light theme" aria-label="Switch to light theme"></button>
+    <button type="button" class="btn small ghost" id="btnUpgradeTop">Get Pro →</button>
+  </div>
+</header>
+<div id="hero" aria-live="polite"></div>
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button type="button" class="tab on" data-tab="event" role="tab">1 · Event &amp; Costs</button>
+  <button type="button" class="tab" data-tab="menu" role="tab">2 · Menu &amp; Pricing</button>
+  <button type="button" class="tab" data-tab="bep" role="tab">3 · Break-even</button>
+  <button type="button" class="tab locked" data-tab="scen" role="tab">4 · Scenarios <span class="lockmini">🔒</span></button>
+  <button type="button" class="tab locked" data-tab="shop" role="tab">5 · Shopping <span class="lockmini">🔒</span></button>
+  <button type="button" class="tab locked" data-tab="reports" role="tab">6 · Reports <span class="lockmini">🔒</span></button>
+  <button type="button" class="tab locked" data-tab="compare" role="tab">7 · Events &amp; ROI <span class="lockmini">🔒</span></button>
+</nav>
+<main id="main">
+<section class="tabpanel on" id="tab-event"></section>
+<section class="tabpanel" id="tab-menu"></section>
+<section class="tabpanel" id="tab-bep"></section>
+<section class="tabpanel" id="tab-scen">
+  <div class="lockpanel">
+    <div class="lockicon" aria-hidden="true">🔒</div>
+    <h2>Weather &amp; traffic scenarios</h2>
+    <p class="muted">Compare a boom day (×1.30), a normal day (×1.00) and a rainy day (×0.45) side by side — with waste factored into every unit cost.</p>
+    <ul class="locklist">
+      <li>Profit, margin and fixed-cost coverage for all three scenarios</li>
+      <li>Break-even traffic factor — how far sales can fall before you lose money</li>
+      <li>Editable multipliers &amp; a waste / spoilage rate</li>
+    </ul>
+    <button type="button" class="btn primary" data-upgrade="scen">Unlock BoothMargin Pro — $24</button>
+    <p class="hint">One-time purchase · offline single HTML file · no subscription</p>
+  </div>
+</section>
+<section class="tabpanel" id="tab-shop">
+  <div class="lockpanel">
+    <div class="lockicon" aria-hidden="true">🔒</div>
+    <h2>Shopping list — auto-summed</h2>
+    <p class="muted">Every ingredient and packaging item added up across your whole menu for the prep volume you choose — packs rounded up, leftovers counted.</p>
+    <ul class="locklist">
+      <li>Ingredient &amp; packaging buy list with whole-pack rounding</li>
+      <li>Prep volumes that include your waste / spoilage rate</li>
+      <li>Copy list, export CSV and print the shopping checklist</li>
+    </ul>
+    <button type="button" class="btn primary" data-upgrade="shop">Unlock BoothMargin Pro — $24</button>
+    <p class="hint">One-time purchase · offline single HTML file · no subscription</p>
+  </div>
+</section>
+<section class="tabpanel" id="tab-reports">
+  <div class="lockpanel">
+    <div class="lockicon" aria-hidden="true">🔒</div>
+    <h2>4 print / PDF reports + CSV &amp; JSON</h2>
+    <p class="muted">The printable kit that makes you look organised — and the exports that keep your numbers safe.</p>
+    <ul class="locklist">
+      <li>Event P&amp;L brief with break-even chart &amp; scenario outlook</li>
+      <li>Prep &amp; shopping checklist, price list with bundle ideas</li>
+      <li>Event ROI comparison table &amp; bars</li>
+      <li>CSV exports (UTF-8 BOM, Excel-ready) and JSON backup / restore</li>
+    </ul>
+    <button type="button" class="btn primary" data-upgrade="reports">Unlock BoothMargin Pro — $24</button>
+    <p class="hint">One-time purchase · offline single HTML file · no subscription</p>
+  </div>
+</section>
+<section class="tabpanel" id="tab-compare">
+  <div class="lockpanel">
+    <div class="lockicon" aria-hidden="true">🔒</div>
+    <h2>Event library &amp; ROI comparison</h2>
+    <p class="muted">Keep up to 20 events in one library and see which market, pop-up or truck spot really pays — after booth fees, labor and a rainy day.</p>
+    <ul class="locklist">
+      <li>Up to 20 events, duplicate &amp; tweak venue, traffic and costs</li>
+      <li>ROI comparison table + net profit bars</li>
+      <li>Rain-day net and break-even visitors for every event</li>
+    </ul>
+    <button type="button" class="btn primary" data-upgrade="compare">Unlock BoothMargin Pro — $24</button>
+    <p class="hint">One-time purchase · offline single HTML file · no subscription</p>
+  </div>
+</section>
+</main>
+<footer class="foot" id="foot">
+  <b>BoothMargin</b> · Pop-up &amp; food truck P&amp;L kit · single offline HTML file — no scripts, fonts or trackers loaded from the network.
+  <br>Sample event uses fictional prices and costs. Not affiliated with Square or any payment processor — fee defaults are examples only. No signup · No upload — your data is saved in this browser only (localStorage).
+</footer>
+</div>
+<div id="printRoot"></div>
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <button type="button" class="iconbtn small modal-x" id="modalClose" aria-label="Close">×</button>
+    <span class="up-badge">BOOTHMARGIN PRO · $24</span>
+    <h3 id="modalTitle">Unlock the full event kit — $24 one-time</h3>
+    <p class="lead">You hit a Free-edition limit. Pro removes it — no login, no subscription, still one HTML file that works offline.</p>
+    <p class="modal-reason" id="modalReason"></p>
+    <ul class="up-list" id="modalList"></ul>
+    <div class="up-price"><b>$24</b><span>one-time · no subscription · keeps working offline forever</span></div>
+    <div class="up-actions"><button type="button" class="btn primary" id="modalUpgrade">Get BoothMargin Pro</button><button type="button" class="btn ghost" id="modalLater">Not now</button></div>
+    <p class="up-note" id="upNote">Secure checkout on Gumroad · $24 one-time · instant download.</p>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+var UPGRADE_URL = 'https://csjcreative3.gumroad.com/l/boothmargin';
+window.BM_UPGRADE_URL = (typeof UPGRADE_URL === 'undefined') ? '' : UPGRADE_URL;
+/* ==========================================================================
+   BoothMargin — core (shared by Free & Pro)
+   Offline single-file HTML. No external requests, no storage beyond localStorage.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var EDITION = document.documentElement.getAttribute('data-edition') === 'pro' ? 'pro' : 'free';
+  var LIMITS = EDITION === 'pro' ? { menu: 40, events: 20 } : { menu: 4, events: 1 };
+  var STORE_KEY = 'boothmargin.v1.' + EDITION;
+  var THEME_KEY = 'boothmargin.theme';
+  var MAX_UNDO = 60;
+
+  var CATS = ['Coffee', 'Cold drink', 'Tea', 'Bakery', 'Savory', 'Retail / merch', 'Other'];
+  var VENUES = ['Farmers market', 'Food truck spot', 'Pop-up shop', 'Flea market', 'Festival', 'Corporate / office', 'Private event', 'Other'];
+  var FIXED_PRESETS = ['Booth fee', 'Labor', 'Generator & fuel', 'Ice', 'Parking', 'Permit / insurance', 'Signage', 'Other'];
+
+  /* ---------------------------------------------------------------- helpers */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(v, d) {
+    if (typeof v === 'number') return isFinite(v) ? v : (d || 0);
+    var n = parseFloat(v);
+    return isFinite(n) ? n : (d || 0);
+  }
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function uid(p) { return p + Math.random().toString(36).slice(2, 8); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function attrNum(v) { v = num(v, 0); return String(Math.round(v * 10000) / 10000); }
+
+  function nf(v, d) {
+    if (v == null || !isFinite(v)) return '—';
+    d = d == null ? 0 : d;
+    var r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+    if (r === 0) r = 0;
+    return Math.abs(r).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function qf(v) {
+    if (!isFinite(v)) return '—';
+    return Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  }
+  function money(v, d) {
+    if (v == null || !isFinite(v)) return '—';
+    d = d == null ? 0 : d;
+    var r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+    if (r === 0) r = 0;
+    var s = Math.abs(r).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    return (r < 0 ? '−$' : '$') + s;
+  }
+  function pct(v, d) {
+    if (v == null || !isFinite(v)) return '—';
+    d = d == null ? 1 : d;
+    var r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+    if (r === 0) r = 0;
+    return (r < 0 ? '−' : '') + Math.abs(r).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%';
+  }
+  function xfmt(v) {
+    if (v == null || !isFinite(v)) return '—';
+    return '×' + nf(v, 2);
+  }
+  function compactMoney(v) {
+    if (!isFinite(v)) return '—';
+    var a = Math.abs(v);
+    var s = a >= 10000 ? '$' + nf(a / 1000, 0) + 'k' : a >= 1000 ? '$' + nf(a / 1000, 1) + 'k' : '$' + nf(a, 0);
+    return (v < 0 ? '−' : '') + s;
+  }
+  function fmtDate(iso) {
+    var s = String(iso || '');
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return s || 'No date';
+    var mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var mi = parseInt(m[2], 10) - 1;
+    if (mi < 0 || mi > 11) return s;
+    return mon[mi] + ' ' + parseInt(m[3], 10) + ', ' + m[1];
+  }
+  function isDark() { return document.documentElement.getAttribute('data-theme') !== 'light'; }
+
+  /* ------------------------------------------------------ sample & blank data */
+  function P(kind, name, per, unit, packQty, packCost) {
+    return { id: uid('p'), kind: kind, name: name, per: per, unit: unit, packQty: packQty, packCost: packCost };
+  }
+  function defaultSettings() {
+    return { theme: 'dark', cardFeePct: 2.6, cardFeeFixed: 0.10, cardShare: 85, wastePct: 4, boom: 130, rain: 45, targetProfit: 350, shopScenario: 'normal' };
+  }
+  function sampleState() {
+    var s = {
+      v: 1,
+      settings: defaultSettings(),
+      events: [{
+        id: 'ev_sample_market', name: 'Saturday Farmers Market', date: '2027-04-17', venue: 'Farmers market',
+        hours: 5, traffic: 520, capture: 24, basket: 1.15,
+        fixed: [
+          { id: 'fx_booth', label: 'Booth fee', amount: 85 },
+          { id: 'fx_labor', label: 'Labor (2 staff × 4 h)', amount: 120 },
+          { id: 'fx_gen', label: 'Generator & fuel', amount: 22 },
+          { id: 'fx_ice', label: 'Ice', amount: 24 },
+          { id: 'fx_park', label: 'Parking', amount: 10 }
+        ]
+      }],
+      activeEventId: 'ev_sample_market',
+      menu: [
+        {
+          id: 'mi_latte', name: 'Oat Milk Latte', cat: 'Coffee', price: 5.5, mix: 42, parts: [
+            P('ing', 'Espresso beans', 18, 'g', 1000, 24.00),
+            P('ing', 'Oat milk', 200, 'ml', 1000, 2.80),
+            P('pack', '12 oz cup + lid', 1, 'pc', 50, 9.50),
+            P('pack', 'Kraft sleeve', 1, 'pc', 100, 6.00)
+          ]
+        },
+        {
+          id: 'mi_iced', name: 'Iced Latte', cat: 'Cold drink', price: 5.0, mix: 20, parts: [
+            P('ing', 'Espresso beans', 18, 'g', 1000, 24.00),
+            P('ing', 'Whole milk', 150, 'ml', 1000, 1.60),
+            P('ing', 'Ice', 120, 'g', 2000, 3.00),
+            P('pack', '16 oz cup + lid', 1, 'pc', 50, 11.00),
+            P('pack', 'Paper straw', 1, 'pc', 200, 3.00)
+          ]
+        },
+        {
+          id: 'mi_cookie', name: 'Brown Butter Cookie', cat: 'Bakery', price: 3.75, mix: 30, parts: [
+            P('ing', 'Flour', 45, 'g', 1000, 1.80),
+            P('ing', 'Butter', 30, 'g', 454, 5.20),
+            P('ing', 'Dark chocolate', 25, 'g', 500, 6.50),
+            P('ing', 'Brown sugar', 30, 'g', 1000, 2.20),
+            P('pack', 'Glassine bag', 1, 'pc', 100, 4.50),
+            P('pack', 'Round sticker', 1, 'pc', 100, 2.00)
+          ]
+        },
+        {
+          id: 'mi_lemonade', name: 'Fresh Lemonade', cat: 'Cold drink', price: 4.5, mix: 8, parts: [
+            P('ing', 'Lemon juice', 60, 'ml', 1000, 5.00),
+            P('ing', 'Cane sugar', 25, 'g', 1000, 1.50),
+            P('ing', 'Ice', 150, 'g', 2000, 3.00),
+            P('pack', '16 oz cup + lid', 1, 'pc', 50, 11.00),
+            P('pack', 'Paper straw', 1, 'pc', 200, 3.00)
+          ]
+        }
+      ]
+    };
+    return s;
+  }
+  function blankEventData() {
+    return {
+      id: uid('ev'), name: 'New event', date: '', venue: 'Farmers market', hours: 4, traffic: 200, capture: 20, basket: 1,
+      fixed: [{ id: uid('fx'), label: 'Booth fee', amount: 0 }]
+    };
+  }
+  function blankItemData(name) {
+    return {
+      id: uid('mi'), name: name || 'New item', cat: 'Other', price: 5, mix: 25,
+      parts: [
+        { id: uid('p'), kind: 'ing', name: 'Ingredient', per: 1, unit: 'pc', packQty: 1, packCost: 0 },
+        { id: uid('p'), kind: 'pack', name: 'Packaging', per: 1, unit: 'pc', packQty: 1, packCost: 0 }
+      ]
+    };
+  }
+  function clearedState(prev) {
+    var ev = {
+      id: uid('ev'), name: 'My first event', date: '', venue: 'Farmers market', hours: 4, traffic: 200, capture: 20, basket: 1,
+      fixed: [{ id: uid('fx'), label: 'Booth fee', amount: 0 }]
+    };
+    return { v: 1, settings: clone(prev.settings), events: [ev], activeEventId: ev.id, menu: [blankItemData('Item 1')] };
+  }
+
+  /* ------------------------------------------------------------- sanitizing */
+  function normPart(p) {
+    p = p && typeof p === 'object' ? p : {};
+    return {
+      id: String(p.id || uid('p')).slice(0, 24), kind: p.kind === 'pack' ? 'pack' : 'ing',
+      name: String(p.name == null ? '' : p.name).slice(0, 60), per: Math.max(0, num(p.per)),
+      unit: String(p.unit == null ? '' : p.unit).slice(0, 12) || 'pc',
+      packQty: Math.max(0, num(p.packQty)), packCost: Math.max(0, num(p.packCost))
+    };
+  }
+  function normItem(it) {
+    it = it && typeof it === 'object' ? it : {};
+    return {
+      id: String(it.id || uid('mi')).slice(0, 24), name: String(it.name == null ? '' : it.name).slice(0, 60) || 'Untitled item',
+      cat: CATS.indexOf(it.cat) >= 0 ? it.cat : 'Other', price: Math.max(0, num(it.price)), mix: Math.max(0, num(it.mix)),
+      parts: (Array.isArray(it.parts) ? it.parts : []).slice(0, 40).map(normPart)
+    };
+  }
+  function normEvent(ev) {
+    ev = ev && typeof ev === 'object' ? ev : {};
+    return {
+      id: String(ev.id || uid('ev')).slice(0, 24), name: String(ev.name == null ? '' : ev.name).slice(0, 80) || 'Untitled event',
+      date: String(ev.date == null ? '' : ev.date).slice(0, 10), venue: VENUES.indexOf(ev.venue) >= 0 ? ev.venue : 'Other',
+      hours: Math.max(0, num(ev.hours)), traffic: Math.max(0, num(ev.traffic)), capture: Math.max(0, num(ev.capture)),
+      basket: Math.max(0, num(ev.basket)),
+      fixed: (Array.isArray(ev.fixed) ? ev.fixed : []).slice(0, 40).map(function (f) {
+        f = f && typeof f === 'object' ? f : {};
+        return { id: String(f.id || uid('fx')).slice(0, 24), label: String(f.label == null ? '' : f.label).slice(0, 60) || 'Cost', amount: Math.max(0, num(f.amount)) };
+      })
+    };
+  }
+  function sanitizeState(raw) {
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.events) || !Array.isArray(raw.menu)) return null;
+    var rs = (raw.settings && typeof raw.settings === 'object') ? raw.settings : {};
+    var s = {
+      v: 1,
+      settings: {
+        theme: rs.theme === 'light' ? 'light' : 'dark',
+        cardFeePct: clamp(num(rs.cardFeePct, 2.6), 0, 30),
+        cardFeeFixed: clamp(num(rs.cardFeeFixed, 0.10), 0, 10),
+        cardShare: clamp(num(rs.cardShare, 85), 0, 100),
+        wastePct: clamp(num(rs.wastePct, 4), 0, 60),
+        boom: clamp(num(rs.boom, 130), 0, 400),
+        rain: clamp(num(rs.rain, 45), 0, 400),
+        targetProfit: clamp(num(rs.targetProfit, 350), 0, 1e9),
+        shopScenario: (rs.shopScenario === 'boom' || rs.shopScenario === 'rain') ? rs.shopScenario : 'normal'
+      },
+      events: raw.events.slice(0, LIMITS.events).map(normEvent),
+      menu: raw.menu.slice(0, LIMITS.menu).map(normItem),
+      activeEventId: ''
+    };
+    if (!s.events.length) s.events.push(blankEventData());
+    s.activeEventId = raw.activeEventId && s.events.some(function (e) { return e.id === raw.activeEventId; }) ? raw.activeEventId : s.events[0].id;
+    return s;
+  }
+
+  /* ------------------------------------------------------------------- model */
+  function activeEvent(s) {
+    s = s || state;
+    for (var i = 0; i < s.events.length; i++) if (s.events[i].id === s.activeEventId) return s.events[i];
+    return s.events[0];
+  }
+  function wasteFraction(S) { return EDITION === 'pro' ? clamp(num(S.wastePct) / 100, 0, 0.6) : 0; }
+
+  function itemEcon(it, S, w) {
+    var ing = 0, pack = 0;
+    var parts = it.parts || [];
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      var pq = num(p.packQty), pc = num(p.packCost), per = num(p.per);
+      var c = pq > 0 ? pc * per / pq : 0;
+      if (p.kind === 'pack') pack += c; else ing += c;
+    }
+    var effIng = (w > 0 && w < 1) ? ing / (1 - w) : ing;
+    var share = clamp(num(S.cardShare) / 100, 0, 1);
+    var fee = share * (num(it.price) * num(S.cardFeePct) / 100 + num(S.cardFeeFixed));
+    var unitCost = effIng + pack;
+    var cm = num(it.price) - unitCost - fee;
+    return {
+      ing: ing, effIng: effIng, pack: pack, unitCost: unitCost, fee: fee, varCost: unitCost + fee,
+      cm: cm, cmPct: num(it.price) > 0 ? cm / num(it.price) * 100 : null, price: num(it.price)
+    };
+  }
+
+  function calcModel(s) {
+    s = s || state;
+    var S = s.settings, ev = activeEvent(s), menu = s.menu || [];
+    var w = wasteFraction(S);
+    var econ = [], shares = [], mixSum = 0, i;
+    for (i = 0; i < menu.length; i++) mixSum += Math.max(0, num(menu[i].mix));
+    for (i = 0; i < menu.length; i++) {
+      var e = itemEcon(menu[i], S, w); e.item = menu[i]; econ.push(e);
+      shares.push(mixSum > 0 ? Math.max(0, num(menu[i].mix)) / mixSum : (menu.length ? 1 / menu.length : 0));
+    }
+    var priceW = 0, varW = 0, cmW = 0, feeW = 0, costW = 0, ingW = 0, packW = 0;
+    for (i = 0; i < econ.length; i++) {
+      priceW += shares[i] * econ[i].price; varW += shares[i] * econ[i].varCost; cmW += shares[i] * econ[i].cm;
+      feeW += shares[i] * econ[i].fee; costW += shares[i] * econ[i].unitCost; ingW += shares[i] * econ[i].effIng; packW += shares[i] * econ[i].pack;
+    }
+    var fxs = ev.fixed || [], fixedTotal = 0;
+    for (i = 0; i < fxs.length; i++) fixedTotal += num(fxs[i].amount);
+    var hours = num(ev.hours), traffic = num(ev.traffic), capture = num(ev.capture), basket = num(ev.basket);
+    var buyers = traffic * capture / 100;
+    var baseUnits = buyers * basket;
+    var bepUnits = cmW > 0 ? fixedTotal / cmW : Infinity;
+    var bepVisitors = (capture > 0 && basket > 0) ? bepUnits / (capture / 100 * basket) : Infinity;
+
+    function plan(factor) {
+      var items = [], units = 0, revenue = 0, contribution = 0, fees = 0, ingCost = 0, packCost = 0;
+      for (var k = 0; k < econ.length; k++) {
+        var u = baseUnits * factor * shares[k];
+        var it = {
+          item: econ[k].item, econ: econ[k], share: shares[k], units: u, revenue: u * econ[k].price,
+          contrib: u * econ[k].cm, fees: u * econ[k].fee, ingCost: u * econ[k].effIng, packCost: u * econ[k].pack
+        };
+        items.push(it);
+        units += u; revenue += it.revenue; contribution += it.contrib; fees += it.fees; ingCost += it.ingCost; packCost += it.packCost;
+      }
+      var net = contribution - fixedTotal;
+      var scenBuyers = buyers * factor;
+      return {
+        factor: factor, items: items, units: units, buyers: scenBuyers, revenue: revenue, contribution: contribution,
+        fees: fees, ingCost: ingCost, packCost: packCost, fixed: fixedTotal, net: net,
+        netMarginPct: revenue > 0 ? net / revenue * 100 : null,
+        avgTicket: scenBuyers > 0 ? revenue / scenBuyers : 0,
+        profitPerHour: hours > 0 ? net / hours : null,
+        roiPct: fixedTotal > 0 ? net / fixedTotal * 100 : null,
+        coveredPct: fixedTotal > 0 ? contribution / fixedTotal * 100 : null
+      };
+    }
+    var normal = plan(1), boom = plan(num(S.boom) / 100), rain = plan(num(S.rain) / 100);
+    var m = {
+      ev: ev, settings: S, econ: econ, shares: shares, mixSum: mixSum, wastePct: w * 100,
+      priceW: priceW, varW: varW, cmW: cmW, feeW: feeW, costW: costW, ingW: ingW, packW: packW,
+      fixedTotal: fixedTotal, fixedLines: fxs, hours: hours, traffic: traffic, capture: capture, basket: basket,
+      buyers: buyers, baseUnits: baseUnits,
+      bep: {
+        units: bepUnits, revenue: cmW > 0 ? bepUnits * priceW : Infinity, visitors: bepVisitors,
+        perHour: hours > 0 ? bepUnits / hours : Infinity
+      },
+      normal: normal, boom: boom, rain: rain,
+      safetyPct: (normal.units > 0 && isFinite(bepUnits)) ? (normal.units - bepUnits) / normal.units * 100 : null,
+      breakevenFactor: normal.contribution > 0 ? fixedTotal / normal.contribution : Infinity
+    };
+    m.goal = calcGoal(S, m);
+    return m;
+  }
+
+  function calcGoal(S, m) {
+    var T = Math.max(0, num(S.targetProfit));
+    var normal = m.normal, fixedTotal = m.fixedTotal, cmW = m.cmW, priceW = m.priceW;
+    var gap = T - normal.net;
+    var perVisitor = (m.capture / 100) * m.basket;
+    var res = { target: T, gap: gap, met: gap <= 0, surplus: gap <= 0 ? -gap : 0, feasible: cmW > 0 && normal.units > 0 };
+    if (res.feasible) {
+      var unitsNeeded = (T + fixedTotal) / cmW;
+      res.unitsNeeded = unitsNeeded;
+      res.factorNeeded = unitsNeeded / normal.units;
+      res.extraUnits = Math.max(0, unitsNeeded - normal.units);
+      res.visitorsNeeded = perVisitor > 0 ? unitsNeeded / perVisitor : Infinity;
+      res.extraVisitors = perVisitor > 0 ? res.extraUnits / perVisitor : Infinity;
+      res.extraVisitorsPct = (m.traffic > 0 && isFinite(res.extraVisitors)) ? res.extraVisitors / m.traffic * 100 : null;
+      var feeRate = clamp(num(S.cardShare) / 100, 0, 1) * num(S.cardFeePct) / 100;
+      res.priceDelta = gap > 0 ? gap / (normal.units * (1 - feeRate)) : 0;
+      res.pricePct = priceW > 0 ? res.priceDelta / priceW * 100 : null;
+      res.fixedCut = Math.max(0, gap);
+      res.unitsPerHourNeeded = m.hours > 0 ? unitsNeeded / m.hours : null;
+    }
+    return res;
+  }
+
+  function factorFor(s, key) {
+    if (key === 'boom') return num(s.settings.boom) / 100;
+    if (key === 'rain') return num(s.settings.rain) / 100;
+    return 1;
+  }
+  function calcShopping(s, key) {
+    s = s || state;
+    key = key === 'boom' || key === 'rain' ? key : 'normal';
+    var m = calcModel(s);
+    var w = wasteFraction(s.settings);
+    var factor = factorFor(s, key);
+    var map = {}, order = [];
+    for (var i = 0; i < m.econ.length; i++) {
+      var e = m.econ[i], units = m.baseUnits * factor * m.shares[i];
+      if (!(units > 0)) continue;
+      var parts = e.item.parts || [];
+      for (var j = 0; j < parts.length; j++) {
+        var p = parts[j], per = num(p.per);
+        if (!(per > 0)) continue;
+        var kind = p.kind === 'pack' ? 'pack' : 'ing';
+        var need = kind === 'pack' ? units * per : (w > 0 ? units * per / (1 - w) : units * per);
+        if (!(need > 0)) continue;
+        var name = String(p.name || '').trim() || 'Item';
+        var unit = String(p.unit || '').trim() || 'pc';
+        var k = kind + '|' + name.toLowerCase() + '|' + unit + '|' + num(p.packQty) + '|' + num(p.packCost);
+        var row = map[k];
+        if (!row) { row = { kind: kind, name: name, unit: unit, need: 0, packQty: num(p.packQty), packCost: num(p.packCost) }; map[k] = row; order.push(k); }
+        row.need += need;
+      }
+    }
+    var ingRows = [], packRows = [], ingCost = 0, packCost = 0;
+    for (var r = 0; r < order.length; r++) {
+      var rr = map[order[r]];
+      rr.packs = rr.packQty > 0 ? Math.ceil(rr.need / rr.packQty - 1e-9) : 0;
+      rr.cost = rr.packs * rr.packCost;
+      rr.left = rr.packs * rr.packQty - rr.need;
+      if (rr.kind === 'pack') { packRows.push(rr); packCost += rr.cost; } else { ingRows.push(rr); ingCost += rr.cost; }
+    }
+    return { key: key, factor: factor, units: m.baseUnits * factor, ingRows: ingRows, packRows: packRows, ingCost: ingCost, packCost: packCost, total: ingCost + packCost, wastePct: m.wastePct, model: m };
+  }
+  function prepRows(m, factor) {
+    var w = m.wastePct / 100;
+    return m.econ.map(function (e, i) {
+      var units = m.baseUnits * factor * m.shares[i];
+      return { name: e.item.name, cat: e.item.cat, units: units, prep: (w > 0 && w < 1) ? units / (1 - w) : units };
+    });
+  }
+  function shoppingText() {
+    var key = (state.settings.shopScenario === 'boom' || state.settings.shopScenario === 'rain') ? state.settings.shopScenario : 'normal';
+    var sh = calcShopping(state, key), m = sh.model;
+    var label = key === 'boom' ? 'Boom day ' + xfmt(num(state.settings.boom) / 100) : key === 'rain' ? 'Rainy day ' + xfmt(num(state.settings.rain) / 100) : 'Normal day ×1.00';
+    var lines = [];
+    lines.push('BoothMargin shopping list — ' + m.ev.name + ' (' + label + ' · ' + nf(sh.units, 0) + ' sales)');
+    function rowLine(r) {
+      return '- ' + r.name + ': ' + qf(Math.round(r.need * 10) / 10) + ' ' + r.unit + ' → buy ' + r.packs + ' × ' + qf(r.packQty) + ' ' + r.unit + ' (' + money(r.cost, 2) + ')';
+    }
+    lines.push(''); lines.push('INGREDIENTS (' + money(sh.ingCost, 2) + ')');
+    if (!sh.ingRows.length) lines.push('- none');
+    sh.ingRows.forEach(function (r) { lines.push(rowLine(r)); });
+    lines.push(''); lines.push('PACKAGING (' + money(sh.packCost, 2) + ')');
+    if (!sh.packRows.length) lines.push('- none');
+    sh.packRows.forEach(function (r) { lines.push(rowLine(r)); });
+    lines.push(''); lines.push('Estimated total: ' + money(sh.total, 2));
+    return lines.join('\n');
+  }
+
+  /* ------------------------------------------------------------------ state */
+  var state = null, undoStack = [], redoStack = [], editBase = null, activeTab = 'event', toastTimer = null;
+  var Modal = { open: null, close: null };
+
+  function snapshot() { return JSON.stringify(state); }
+  function saveState() { try { localStorage.setItem(STORE_KEY, snapshot()); } catch (e) { /* storage unavailable */ } }
+  function syncUndoButtons() {
+    var u = $('#btnUndo'), r = $('#btnRedo');
+    if (u) u.disabled = !undoStack.length;
+    if (r) r.disabled = !redoStack.length;
+  }
+  function pushUndo(snap) {
+    undoStack.push(snap == null ? snapshot() : snap);
+    if (undoStack.length > MAX_UNDO) undoStack.shift();
+    redoStack = [];
+    syncUndoButtons();
+  }
+  function apply(fn) {
+    var before = snapshot();
+    fn(state);
+    pushUndo(before);
+    editBase = null;
+    saveState();
+    renderAll();
+  }
+  function doUndo() {
+    if (!undoStack.length) return;
+    redoStack.push(snapshot());
+    var prev = null;
+    try { prev = JSON.parse(undoStack.pop()); } catch (e) { prev = null; }
+    var done = sanitizeState(prev);
+    if (done) state = done;
+    editBase = null;
+    saveState(); syncUndoButtons(); renderAll();
+    toast('Undone');
+  }
+  function doRedo() {
+    if (!redoStack.length) return;
+    undoStack.push(snapshot());
+    var next = null;
+    try { next = JSON.parse(redoStack.pop()); } catch (e) { next = null; }
+    var done = sanitizeState(next);
+    if (done) state = done;
+    editBase = null;
+    saveState(); syncUndoButtons(); renderAll();
+    toast('Redone');
+  }
+
+  function toast(msg) {
+    var el = $('#toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+  function openModal(reason) { if (Modal.open) Modal.open(reason || ''); }
+  function closeModal() { if (Modal.close) Modal.close(); }
+
+  function findItem(id) {
+    for (var i = 0; i < state.menu.length; i++) if (state.menu[i].id === id) return state.menu[i];
+    return null;
+  }
+  function findPart(it, id) {
+    for (var i = 0; it && i < it.parts.length; i++) if (it.parts[i].id === id) return it.parts[i];
+    return null;
+  }
+  function findFixed(id) {
+    var ev = activeEvent();
+    for (var i = 0; i < ev.fixed.length; i++) if (ev.fixed[i].id === id) return ev.fixed[i];
+    return null;
+  }
+
+  /* ------------------------------------------------------------------ theme */
+  var SUN_SVG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg>';
+  var MOON_SVG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+  function syncThemeIcon() {
+    var b = $('#btnTheme'); if (!b) return;
+    var dark = isDark();
+    b.innerHTML = dark ? SUN_SVG : MOON_SVG;
+    b.title = dark ? 'Switch to light theme' : 'Switch to dark theme';
+    b.setAttribute('aria-label', b.title);
+  }
+  function toggleTheme() {
+    var next = isDark() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    state.settings.theme = next;
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* ignore */ }
+    saveState();
+    syncThemeIcon();
+    renderAll();
+  }
+
+  /* ------------------------------------------------------------------- hero */
+  function renderHero() {
+    var m = calcModel(), n = m.normal;
+    var hero = $('#hero'); if (!hero) return;
+    var planTxt = nf(n.units, n.units < 100 ? 1 : 0);
+    var line = '<div class="hero-line"><b>' + esc(m.ev.name || 'Untitled event') + '</b><span class="dot"></span>Plan: <b>' + planTxt + ' sales</b> from ' + nf(m.traffic, 0) + ' visitors'
+      + '<span class="dot"></span>Break-even at <b>' + (isFinite(m.bep.units) ? nf(m.bep.units, 1) + ' sales' : '— not reachable') + '</b>'
+      + (m.safetyPct != null ? '<span class="dot"></span>Margin of safety <b>' + pct(m.safetyPct, 0) + '</b>' : '') + '</div>';
+    var cards = [];
+    cards.push('<div class="stat main' + (n.net < 0 ? ' loss' : '') + '"><div class="lab"><span>Net profit · normal day</span><span class="pill ' + (n.net >= 0 ? 'good' : 'bad') + '">' + (n.net >= 0 ? 'Profit' : 'Loss') + '</span></div>'
+      + '<div class="val ' + (n.net < 0 ? 'neg' : 'pos') + '">' + money(n.net) + '</div>'
+      + '<div class="sub">' + (n.netMarginPct != null ? pct(n.netMarginPct, 1) + ' net margin' : 'no sales at plan') + (n.profitPerHour != null ? ' · ' + money(n.profitPerHour) + ' / hour' : '') + '</div></div>');
+    cards.push('<div class="stat"><div class="lab"><span>Revenue</span></div><div class="val">' + money(n.revenue) + '</div><div class="sub">' + nf(n.units, 0) + ' items · ' + nf(n.buyers, 0) + ' buyers</div></div>');
+    cards.push('<div class="stat"><div class="lab"><span>Contribution margin</span></div><div class="val">' + (n.revenue > 0 ? pct(n.contribution / n.revenue * 100, 1) : '—') + '</div><div class="sub">' + money(m.cmW, 2) + ' per item after costs</div></div>');
+    var covW = (isFinite(m.bep.units) && m.baseUnits > 0) ? clamp(m.bep.units / m.baseUnits * 100, 0, 100) : 0;
+    cards.push('<div class="stat"><div class="lab"><span>Break-even</span></div><div class="val">' + (isFinite(m.bep.units) ? nf(m.bep.units, 1) + ' units' : '—') + '</div>'
+      + '<div class="sub">' + (isFinite(m.bep.perHour) ? nf(m.bep.perHour, 1) + ' / hour · ' : '') + (isFinite(m.bep.visitors) ? nf(m.bep.visitors, 0) + ' visitors' : 'no break-even') + '</div>'
+      + '<div class="bar"><i style="width:' + covW.toFixed(1) + '%"></i></div></div>');
+    if (window.BMPRO && BMPRO.augmentHero) cards = BMPRO.augmentHero(cards, m);
+    hero.innerHTML = line + '<div class="stat-grid' + (cards.length > 4 ? ' five' : '') + '">' + cards.join('') + '</div>';
+  }
+
+  /* ------------------------------------------------------------ shared bits */
+  function fld(label, inputHTML, cls) {
+    return '<label class="fld' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span>' + inputHTML + '</label>';
+  }
+  function kpi(lab, val, sub, cls) {
+    return '<div class="kpi' + (cls ? ' ' + cls : '') + '"><div class="lab">' + lab + '</div><div class="val">' + val + '</div><div class="sub">' + sub + '</div></div>';
+  }
+  function setOut(root, name, txt) { var el = root.querySelector('[data-out="' + name + '"]'); if (el) el.textContent = txt; }
+
+  function marginBadge(e) {
+    if (!(e.price > 0)) return { cls: '', txt: 'No price' };
+    if (e.cm <= 0) return { cls: 'bad', txt: 'Loses money' };
+    if (e.cmPct >= 75) return { cls: 'good', txt: 'Strong' };
+    if (e.cmPct >= 60) return { cls: 'good', txt: 'Good' };
+    if (e.cmPct >= 45) return { cls: 'warn', txt: 'Okay' };
+    return { cls: 'bad', txt: 'Thin' };
+  }
+
+  /* ------------------------------------------------------------------ event */
+  function fixedRowHTML(f) {
+    return '<div class="frow" data-fixed="' + esc(f.id) + '">'
+      + '<input type="text" data-ff="label" value="' + esc(f.label) + '" maxlength="60" placeholder="Cost name" aria-label="Fixed cost name">'
+      + '<div class="inp-wrap lead"><i>$</i><input type="number" data-ff="amount" value="' + attrNum(f.amount) + '" min="0" step="1" inputmode="decimal" aria-label="Amount"></div>'
+      + '<button type="button" class="iconbtn small danger" data-act="del-fixed" title="Remove cost" aria-label="Remove cost">×</button></div>';
+  }
+
+  function renderEvent() {
+    var panel = $('#tab-event'); if (!panel) return;
+    var m = calcModel(), ev = m.ev;
+    var venueOpts = VENUES.map(function (v) { return '<option' + (v === ev.venue ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('');
+    var html = '<div class="panel-head"><div><h2>Event &amp; fixed costs</h2><p class="muted">Where you are selling, how many people will walk by — and what it costs just to be there.</p></div></div>';
+    html += '<div class="card" id="eventBar"></div>';
+    html += '<div class="card"><div class="card-head"><div><h3>The event</h3><p class="muted">Visitors × capture rate × items per buyer = the sales you plan to make.</p></div></div>'
+      + '<div class="fgrid">'
+      + fld('Event name', '<input type="text" data-ef="name" value="' + esc(ev.name) + '" maxlength="80" placeholder="e.g. Saturday Farmers Market">', 'span2')
+      + fld('Date', '<input type="date" data-ef="date" value="' + esc(ev.date) + '">', '')
+      + fld('Venue type', '<select data-ef="venue">' + venueOpts + '</select>', '')
+      + fld('Hours open', '<div class="inp-wrap"><input type="number" data-ef="hours" value="' + attrNum(ev.hours) + '" min="0" step="0.5" inputmode="decimal"><i>h</i></div>', '')
+      + fld('Expected visitors', '<div class="inp-wrap"><input type="number" data-ef="traffic" value="' + attrNum(ev.traffic) + '" min="0" step="10" inputmode="numeric"><i>ppl</i></div>', '')
+      + fld('Capture rate', '<div class="inp-wrap"><input type="number" data-ef="capture" value="' + attrNum(ev.capture) + '" min="0" max="100" step="0.5" inputmode="decimal"><i>%</i></div>', '')
+      + fld('Items per buyer', '<div class="inp-wrap"><input type="number" data-ef="basket" value="' + attrNum(ev.basket) + '" min="0" step="0.05" inputmode="decimal"><i>×</i></div>', '')
+      + '</div><div class="chips" id="evChips"></div></div>';
+    var rows = (ev.fixed || []).map(fixedRowHTML).join('');
+    html += '<div class="card"><div class="card-head"><div><h3>Fixed costs</h3><p class="muted">Paid whether you sell one item or a hundred — booth fee, labor, gas, ice.</p></div>'
+      + '<div class="fixed-total"><span>Total fixed</span><b id="fixedTotal">' + money(m.fixedTotal) + '</b></div></div>'
+      + '<div id="fixedRows">' + (rows || '<p class="hint">No fixed costs yet — add the booth fee below.</p>') + '</div>'
+      + '<div class="quickadd" id="quickAdd"><span class="qa-lab">Quick add</span>' + FIXED_PRESETS.map(function (p) { return '<button type="button" class="chipbtn" data-add-fixed="' + esc(p) + '">+ ' + esc(p) + '</button>'; }).join('') + '</div></div>';
+    html += '<div class="card"><div class="card-head"><div><h3>Start over</h3><p class="muted">Load the sample market again — or wipe everything and start from a blank event. Both can be undone.</p></div>'
+      + '<div class="head-actions"><button type="button" class="btn small ghost" id="btnSample" data-act="sample">Load sample market</button><button type="button" class="btn small ghost" id="btnClear" data-act="clear">Clear everything</button></div></div>'
+      + '<p class="hint">' + (EDITION === 'free' ? 'Free edition: 1 event · up to 4 menu items. ' : 'Events share the menu on “2 · Menu &amp; Pricing” — change venue, traffic and costs to compare. ')
+      + 'Everything is saved in this browser only.</p></div>';
+    panel.innerHTML = html;
+    var bar = $('#eventBar');
+    if (bar) {
+      if (window.BMPRO && BMPRO.eventSwitcherHTML) bar.innerHTML = BMPRO.eventSwitcherHTML();
+      else bar.innerHTML = '<div class="eb-left"><span class="eb-lab">Current event</span><b>' + esc(ev.name || 'Untitled event') + '</b></div>'
+        + '<div class="eb-actions"><button type="button" class="btn small ghost" data-upgrade="events">＋ New event <span class="lockmini">🔒</span></button></div>';
+    }
+    updateEventDyn();
+  }
+
+  function updateEventDyn() {
+    var m = calcModel(), ev = m.ev;
+    var ft = $('#fixedTotal'); if (ft) ft.textContent = money(m.fixedTotal);
+    var ch = $('#evChips');
+    if (ch) ch.innerHTML = '<span class="chip">≈ <b>' + nf(m.buyers, 0) + '</b> buyers</span>'
+      + '<span class="chip"><b>' + nf(m.baseUnits, m.baseUnits < 100 ? 1 : 0) + '</b> planned sales (normal)</span>'
+      + '<span class="chip">Avg ticket <b>' + money(m.normal.avgTicket, 2) + '</b></span>'
+      + '<span class="chip">Revenue at plan <b>' + money(m.normal.revenue) + '</b></span>'
+      + '<span class="chip">Fixed per hour <b>' + (m.hours > 0 ? money(m.fixedTotal / m.hours, 2) : '—') + '</b></span>';
+    if (window.BMPRO && BMPRO.updateEventBarDynamic) BMPRO.updateEventBarDynamic();
+    else { var eb = $('#eventBar .eb-left b'); if (eb) eb.textContent = ev.name || 'Untitled event'; }
+  }
+
+  /* ------------------------------------------------------------------- menu */
+  function partRowHTML(p) {
+    var pq = num(p.packQty), pc = num(p.packCost), per = num(p.per);
+    var c = pq > 0 ? pc * per / pq : 0;
+    return '<div class="prow" data-part="' + esc(p.id) + '">'
+      + '<label class="pcell k" data-l="Type"><select data-pf="kind" aria-label="Type"><option value="ing"' + (p.kind !== 'pack' ? ' selected' : '') + '>Ingredient</option><option value="pack"' + (p.kind === 'pack' ? ' selected' : '') + '>Packaging</option></select></label>'
+      + '<label class="pcell wide" data-l="Item"><input type="text" data-pf="name" value="' + esc(p.name) + '" maxlength="60" placeholder="e.g. Oat milk" aria-label="Line item name"></label>'
+      + '<label class="pcell" data-l="Per serve"><input type="number" data-pf="per" value="' + attrNum(p.per) + '" min="0" step="any" inputmode="decimal" aria-label="Amount per serve"></label>'
+      + '<label class="pcell" data-l="Unit"><input type="text" data-pf="unit" value="' + esc(p.unit) + '" maxlength="12" placeholder="g" aria-label="Unit"></label>'
+      + '<label class="pcell" data-l="Pack qty"><input type="number" data-pf="packQty" value="' + attrNum(p.packQty) + '" min="0" step="any" inputmode="decimal" aria-label="Pack size"></label>'
+      + '<label class="pcell" data-l="Pack $"><input type="number" data-pf="packCost" value="' + attrNum(p.packCost) + '" min="0" step="0.01" inputmode="decimal" aria-label="Pack price"></label>'
+      + '<span class="pcost" data-out="pcost">' + money(c, 2) + '</span>'
+      + '<span class="pcell del"><button type="button" class="iconbtn small danger" data-act="del-part" title="Remove line" aria-label="Remove line">×</button></span>'
+      + '</div>';
+  }
+
+  function itemCardHTML(it) {
+    var e = itemEcon(it, state.settings, wasteFraction(state.settings));
+    var badge = marginBadge(e);
+    var catOpts = CATS.map(function (c) { return '<option' + (c === it.cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('');
+    var h = '<article class="mcard" data-item="' + esc(it.id) + '">';
+    h += '<div class="mc-top"><input class="mc-name" type="text" data-f="name" value="' + esc(it.name) + '" maxlength="60" aria-label="Item name" placeholder="Item name">'
+      + '<select data-f="cat" aria-label="Category">' + catOpts + '</select>'
+      + '<button type="button" class="iconbtn small danger" data-act="del-item" title="Remove item" aria-label="Remove item">×</button></div>';
+    h += '<div class="mc-row">'
+      + '<label class="fld"><span>Price</span><div class="inp-wrap lead"><i>$</i><input type="number" data-f="price" value="' + attrNum(it.price) + '" min="0" step="0.05" inputmode="decimal"></div></label>'
+      + '<label class="fld"><span>Mix %</span><input type="number" data-f="mix" value="' + attrNum(it.mix) + '" min="0" step="1" inputmode="numeric"></label>'
+      + '<div class="mc-stat"><span>Margin / item</span><b data-out="cm" class="' + (e.cm < 0 ? 'neg' : '') + '">' + money(e.cm, 2) + '</b></div>'
+      + '<div class="mc-stat"><span>Margin %</span><b data-out="cmp">' + (e.cmPct != null ? pct(e.cmPct, 1) : '—') + '</b></div>'
+      + '<div class="mc-badge-cell"><span class="badge ' + badge.cls + '" data-out="badge">' + badge.txt + '</span></div>'
+      + '</div>';
+    h += '<div class="parts"><div class="parts-head"><span>Cost breakdown — ingredients &amp; packaging</span><span class="costline" data-out="costline">Cost <b>' + money(e.unitCost, 2) + '</b> · Fee ' + money(e.fee, 2) + '</span></div>';
+    h += '<div class="prow phead"><span>Type</span><span>Item</span><span>Per serve</span><span>Unit</span><span>Pack qty</span><span>Pack $</span><span>Cost</span><span></span></div>';
+    (it.parts || []).forEach(function (p) { h += partRowHTML(p); });
+    h += '<div class="parts-actions"><button type="button" class="btn tiny ghost" data-act="add-ing">＋ Ingredient</button><button type="button" class="btn tiny ghost" data-act="add-pack">＋ Packaging</button></div>';
+    h += '</div></article>';
+    return h;
+  }
+
+  function renderMenu() {
+    var panel = $('#tab-menu'); if (!panel) return;
+    var S = state.settings;
+    var html = '<div class="panel-head"><div><h2>Menu &amp; pricing</h2><p class="muted">Each item’s cost is built from the packs you buy — change a pack size or price and every margin, break-even and shopping list follows.</p></div>'
+      + '<div class="head-actions"><span class="count-pill" id="menuCount"><b>' + state.menu.length + '</b> / ' + LIMITS.menu + ' items</span>'
+      + '<button type="button" class="btn primary" id="btnAddItem" data-act="add-item">＋ Add item</button></div></div>';
+    html += '<div class="menu-grid" id="menuList">';
+    if (!state.menu.length) html += '<div class="card"><p class="muted">No menu items yet. Add your first item to see margins and break-even.</p></div>';
+    state.menu.forEach(function (it) { html += itemCardHTML(it); });
+    html += '</div>';
+    html += '<div class="card" style="margin-top:12px"><div class="card-head"><div><h3>Card fees</h3><p class="muted">Defaults follow a typical Square reader (2.6% + 10¢). Edit to match your processor — or your mix of card and cash.</p></div></div>'
+      + '<div class="settings-grid three">'
+      + fld('Card fee', '<div class="inp-wrap"><input type="number" data-sf="cardFeePct" value="' + attrNum(S.cardFeePct) + '" min="0" max="30" step="0.05" inputmode="decimal"><i>%</i></div>')
+      + fld('Fixed fee per sale', '<div class="inp-wrap lead"><i>$</i><input type="number" data-sf="cardFeeFixed" value="' + attrNum(S.cardFeeFixed) + '" min="0" max="10" step="0.01" inputmode="decimal"></div>')
+      + fld('Sales paid by card', '<div class="inp-wrap"><input type="number" data-sf="cardShare" value="' + attrNum(S.cardShare) + '" min="0" max="100" step="1" inputmode="numeric"><i>%</i></div>')
+      + '</div><p class="hint">Fees are estimated per item sold (one item per transaction). Cash sales carry no fee.'
+      + (EDITION === 'pro' ? ' Waste / spoilage is set on “4 · Scenarios” and raises ingredient cost by 1 ÷ (1 − waste).' : '') + '</p></div>';
+    panel.innerHTML = html;
+  }
+
+  function updateMenuDyn() {
+    var S = state.settings, w = wasteFraction(S), mixSum = 0;
+    state.menu.forEach(function (it) { mixSum += Math.max(0, num(it.mix)); });
+    $$('#menuList .mcard').forEach(function (card) {
+      var it = findItem(card.getAttribute('data-item'));
+      if (!it) return;
+      var e = itemEcon(it, S, w);
+      var cmEl = card.querySelector('[data-out="cm"]');
+      if (cmEl) { cmEl.textContent = money(e.cm, 2); cmEl.className = e.cm < 0 ? 'neg' : ''; }
+      setOut(card, 'cmp', e.cmPct != null ? pct(e.cmPct, 1) : '—');
+      var bd = card.querySelector('[data-out="badge"]');
+      if (bd) { var b = marginBadge(e); bd.className = 'badge ' + b.cls; bd.textContent = b.txt; }
+      var cl = card.querySelector('[data-out="costline"]');
+      if (cl) cl.innerHTML = 'Cost <b>' + money(e.unitCost, 2) + '</b> · Fee ' + money(e.fee, 2) + (mixSum > 0 ? ' · share ' + pct(Math.max(0, num(it.mix)) / mixSum * 100, 0) : '');
+      $$('.prow[data-part]', card).forEach(function (row) {
+        var p = findPart(it, row.getAttribute('data-part'));
+        if (!p) return;
+        var pq = num(p.packQty), c = pq > 0 ? num(p.packCost) * num(p.per) / pq : 0;
+        setOut(row, 'pcost', money(c, 2));
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------- break-even */
+  function bepKpisHTML(m) {
+    var bep = m.bep, n = m.normal;
+    var k1 = kpi('Break-even sales', isFinite(bep.units) ? nf(bep.units, 1) + ' items' : 'Never', isFinite(bep.units) ? 'at ' + money(m.cmW, 2) + ' margin per item' : 'margin per item is $0 or less', isFinite(bep.units) ? 'hi' : 'bad');
+    var k2 = kpi('Sales needed per hour', isFinite(bep.perHour) ? nf(bep.perHour, 1) + ' / h' : '—', m.hours > 0 ? 'over your ' + nf(m.hours, 1) + ' open hours' : 'set hours on the event', '');
+    var k3 = kpi('Break-even revenue', isFinite(bep.revenue) ? money(bep.revenue) : '—', 'covers ' + money(m.fixedTotal) + ' of fixed costs', '');
+    var k4 = kpi('Visitors to break even', isFinite(bep.visitors) ? nf(bep.visitors, 0) : '—', m.capture > 0 && m.basket > 0 ? 'at ' + nf(m.capture, 1) + '% capture × ' + nf(m.basket, 2) + ' items' : 'set capture rate & items per buyer', '');
+    var k5;
+    if (m.safetyPct == null) k5 = kpi('Margin of safety', '—', 'add traffic and a priced menu', '');
+    else if (m.safetyPct >= 0) k5 = kpi('Margin of safety', pct(m.safetyPct, 0), 'plan is ' + nf(n.units - bep.units, 0) + ' items above break-even', m.safetyPct >= 25 ? 'hi' : 'warn');
+    else k5 = kpi('Margin of safety', pct(m.safetyPct, 0), 'plan is ' + nf(bep.units - n.units, 0) + ' items short of break-even', 'bad');
+    return k1 + k2 + k3 + k4 + k5;
+  }
+  function profitStripHTML(m) {
+    var n = m.normal;
+    return '<div class="ps"><span>Net profit at plan</span><b class="' + (n.net < 0 ? 'neg' : 'pos') + '">' + money(n.net) + '</b></div>'
+      + '<div class="ps"><span>Contribution (before fixed)</span><b>' + money(n.contribution) + '</b></div>'
+      + '<div class="ps"><span>Return on fixed costs</span><b>' + (n.roiPct != null ? pct(n.roiPct, 0) : '—') + '</b></div>'
+      + '<div class="ps"><span>Profit per open hour</span><b>' + (n.profitPerHour != null ? money(n.profitPerHour) : '—') + '</b></div>';
+  }
+  function perfTableHTML(m) {
+    if (!m.econ.length) return '<p class="hint">Add a menu item to see performance.</p>';
+    var n = m.normal;
+    var rows = n.items.map(function (it, i) { return { it: it, i: i }; });
+    rows.sort(function (a, b) { return b.it.contrib - a.it.contrib; });
+    var minCmp = null, minId = null;
+    m.econ.forEach(function (e) { if (e.item.price > 0 && e.cmPct != null && (minCmp === null || e.cmPct < minCmp)) { minCmp = e.cmPct; minId = e.item.id; } });
+    var topId = rows.length ? rows[0].it.item.id : null;
+    var h = '<table class="dt"><thead><tr><th>Item</th><th>Mix</th><th>Price</th><th>Unit cost</th><th>Fees</th><th>Margin / item</th><th>Margin %</th><th>Sales</th><th>Contribution</th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      var it = r.it, e = it.econ;
+      var tags = '';
+      if (m.econ.length >= 2 && it.item.id === topId && it.contrib > 0) tags += ' <span class="badge good">★ Top earner</span>';
+      if (m.econ.length >= 2 && it.item.id === minId && minId !== topId) tags += ' <span class="badge warn">Lowest margin</span>';
+      h += '<tr><td><div class="itname"><span>' + esc(it.item.name) + tags + '</span><small>' + esc(it.item.cat) + ' · ' + pct(it.share * 100, 0) + ' of mix</small></div></td>'
+        + '<td>' + pct(it.share * 100, 0) + '</td><td>' + money(e.price, 2) + '</td><td>' + money(e.unitCost, 2) + '</td><td>' + money(e.fee, 2) + '</td>'
+        + '<td class="' + (e.cm < 0 ? 'neg' : '') + '">' + money(e.cm, 2) + '</td><td class="' + ((e.cmPct != null && e.cmPct < 45) || e.cm <= 0 ? 'neg' : '') + '">' + (e.cmPct != null ? pct(e.cmPct, 1) : '—') + '</td>'
+        + '<td>' + nf(it.units, it.units < 100 ? 1 : 0) + '</td><td class="hl">' + money(it.contrib, 2) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    return h;
+  }
+
+  function bepChartSub(m) {
+    return 'Emerald = revenue · amber = fixed + variable cost · dashed red = fixed cost. Where emerald crosses amber is your break-even at ' + (isFinite(m.bep.units) ? nf(m.bep.units, 1) + ' items' : 'no reachable point') + '.';
+  }
+
+  function bepChartSVG(m, dark) {
+    var W = 660, H = 300, L = 62, R = 16, T = 24, B = 42;
+    var F = m.fixedTotal, cm = m.cmW, P = m.priceW, V = m.varW, plan = m.normal.units, bep = m.bep.units;
+    var col = dark ? { txt: '#9fb3cf', dim: '#7b90ad', grid: 'rgba(148,163,184,.14)', axis: 'rgba(148,163,184,.36)', rev: '#34d399', cost: '#fbbf24', fix: '#f87171', dot: '#f8fafc', ring: '#0f1d30' }
+      : { txt: '#334155', dim: '#64748b', grid: 'rgba(71,85,105,.16)', axis: 'rgba(71,85,105,.42)', rev: '#059669', cost: '#b45309', fix: '#dc2626', dot: '#0f1c2e', ring: '#ffffff' };
+    if (!(P > 0)) return '<p class="hint">Add a priced menu item to draw the break-even chart.</p>';
+    var cap = Math.max(plan * 1.25, isFinite(bep) ? bep * 1.45 : 0, 12);
+    var xmax = Math.ceil(cap / 10) * 10;
+    var costMax = F + V * xmax, revMax = P * xmax;
+    var ymax = Math.max(costMax, revMax, F, 1) * 1.06;
+    function X(u) { return L + (u / xmax) * (W - L - R); }
+    function Y(v) { return T + (H - T - B) * (1 - clamp(v / ymax, 0, 2)); }
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Break-even chart: revenue and total cost by items sold">';
+    var i, gv, gy, xu, xx;
+    for (i = 0; i <= 4; i++) {
+      gv = ymax * i / 4; gy = Y(gv);
+      s += '<line x1="' + L + '" y1="' + gy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + gy.toFixed(1) + '" stroke="' + col.grid + '" stroke-width="1"/>';
+      s += '<text x="' + (L - 8) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="' + col.dim + '">' + compactMoney(gv) + '</text>';
+    }
+    for (i = 0; i <= 4; i++) {
+      xu = xmax * i / 4; xx = X(xu);
+      s += '<line x1="' + xx.toFixed(1) + '" y1="' + Y(0).toFixed(1) + '" x2="' + xx.toFixed(1) + '" y2="' + (Y(0) + 5).toFixed(1) + '" stroke="' + col.axis + '"/>';
+      s += '<text x="' + xx.toFixed(1) + '" y="' + (H - 18) + '" text-anchor="middle" font-size="11" fill="' + col.dim + '">' + nf(xu, 0) + '</text>';
+    }
+    s += '<text x="' + ((L + W - R) / 2).toFixed(1) + '" y="' + (H - 3) + '" text-anchor="middle" font-size="11" fill="' + col.dim + '">Items sold</text>';
+    s += '<line x1="' + X(0).toFixed(1) + '" y1="' + Y(F).toFixed(1) + '" x2="' + X(xmax).toFixed(1) + '" y2="' + Y(F).toFixed(1) + '" stroke="' + col.fix + '" stroke-width="2" stroke-dasharray="6 5"/>';
+    s += '<text x="' + (X(xmax) - 4).toFixed(1) + '" y="' + (Y(F) - 7).toFixed(1) + '" text-anchor="end" font-size="11" font-weight="700" fill="' + col.fix + '">Fixed ' + compactMoney(F) + '</text>';
+    s += '<line x1="' + X(0).toFixed(1) + '" y1="' + Y(F).toFixed(1) + '" x2="' + X(xmax).toFixed(1) + '" y2="' + Y(F + V * xmax).toFixed(1) + '" stroke="' + col.cost + '" stroke-width="3" stroke-linecap="round"/>';
+    s += '<line x1="' + X(0).toFixed(1) + '" y1="' + Y(0).toFixed(1) + '" x2="' + X(xmax).toFixed(1) + '" y2="' + Y(P * xmax).toFixed(1) + '" stroke="' + col.rev + '" stroke-width="3" stroke-linecap="round"/>';
+    if (plan > 0 && plan <= xmax) {
+      var px = X(plan), py = Y(P * plan);
+      s += '<line x1="' + px.toFixed(1) + '" y1="' + py.toFixed(1) + '" x2="' + px.toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" stroke="' + col.rev + '" stroke-width="1.5" stroke-dasharray="3 4"/>';
+      s += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="6" fill="' + col.rev + '" stroke="' + col.ring + '" stroke-width="2"/>';
+      var pAnchor = px > L + 190 ? 'end' : 'start';
+      var plx = pAnchor === 'end' ? px - 12 : px + 12;
+      s += '<text x="' + plx.toFixed(1) + '" y="' + (py + 4).toFixed(1) + '" text-anchor="' + pAnchor + '" font-size="11.5" font-weight="800" fill="' + col.rev + '" paint-order="stroke" stroke="' + col.ring + '" stroke-width="4" stroke-linejoin="round">Plan ' + nf(plan, plan < 100 ? 1 : 0) + ' items → ' + money(m.normal.net) + '</text>';
+    }
+    if (isFinite(bep) && bep > 0 && bep <= xmax) {
+      var bx = X(bep), by = Y(P * bep);
+      s += '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="6" fill="' + col.dot + '" stroke="' + col.cost + '" stroke-width="3"/>';
+      var bAnchor = bx > L + 150 ? 'end' : 'start';
+      var blx = bAnchor === 'end' ? bx - 12 : bx + 12;
+      s += '<text x="' + blx.toFixed(1) + '" y="' + (by + 4).toFixed(1) + '" text-anchor="' + bAnchor + '" font-size="11.5" font-weight="800" fill="' + col.cost + '" paint-order="stroke" stroke="' + col.ring + '" stroke-width="4" stroke-linejoin="round">BEP ' + nf(bep, 1) + ' items</text>';
+    }
+    if (!(cm > 0)) {
+      s += '<text x="' + ((L + W - R) / 2).toFixed(1) + '" y="' + (T + 10) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + col.fix + '">Margin per item is $0 or less — no sales volume covers fixed costs.</text>';
+    }
+    s += '</svg>';
+    return s;
+  }
+
+  function goalLockHTML() {
+    return '<div class="card locked-card" id="goalLock">'
+      + '<div class="card-head"><div><h3>Target net profit simulator <span class="lockmini">🔒</span></h3><p class="muted">Work backwards from the profit you want — Pro shows the sales, visitors, price change or cost cut needed to get there.</p></div></div>'
+      + '<div class="tease" aria-hidden="true"><div><span>Target $350</span><b>+$109 to find</b></div><div><span>Traffic lever</span><b>+112 visitors</b></div><div><span>Price lever</span><b>+$0.77 / item</b></div></div>'
+      + '<div class="lockover"><p>Unlock the target simulator, 3 weather scenarios, shopping lists and 4 print reports with BoothMargin Pro.</p><button type="button" class="btn primary" data-upgrade="goal">Unlock Pro — $24</button></div>'
+      + '</div>';
+  }
+
+  function renderBEP() {
+    var panel = $('#tab-bep'); if (!panel) return;
+    var m = calcModel();
+    var html = '<div class="panel-head"><div><h2>Break-even &amp; profit at your plan</h2><p class="muted">How many items you must sell to cover every fixed dollar — and how far your plan sits above that line.</p></div></div>';
+    html += '<div class="kpi-row" id="bepKpis">' + bepKpisHTML(m) + '</div>';
+    html += '<div class="card chart-card"><div class="card-head"><div><h3>Revenue vs total cost</h3><p class="muted" id="bepChartSub">' + bepChartSub(m) + '</p></div>'
+      + '<div class="legend"><span><i style="background:var(--em)"></i>Revenue</span><span><i style="background:var(--am)"></i>Total cost</span><span><i class="dash"></i>Fixed cost</span><span><i class="dot" style="background:var(--am)"></i>Break-even</span><span><i class="dot" style="background:var(--em)"></i>Your plan</span></div></div>'
+      + '<div class="chart" id="bepChart">' + bepChartSVG(m, isDark()) + '</div></div>';
+    html += '<div class="card"><div class="card-head"><div><h3>At your plan (normal day)</h3><p class="muted">What the numbers say if ' + nf(m.baseUnits, m.baseUnits < 100 ? 1 : 0) + ' items sell.</p></div></div><div class="profit-strip" id="profitStrip">' + profitStripHTML(m) + '</div></div>';
+    html += '<div class="card"><div class="card-head"><div><h3>Menu performance</h3><p class="muted">Sorted by contribution. Margin % is after ingredients, packaging' + (EDITION === 'pro' ? ', waste' : '') + ' and card fees.</p></div></div><div class="tw" id="perfTable">' + perfTableHTML(m) + '</div></div>';
+    html += '<div id="goalSlot">' + (window.BMPRO && BMPRO.goalCardHTML ? BMPRO.goalCardHTML() : goalLockHTML()) + '</div>';
+    panel.innerHTML = html;
+  }
+
+  function updateBEPDyn() {
+    var m = calcModel();
+    var k = $('#bepKpis'); if (k) k.innerHTML = bepKpisHTML(m);
+    var c = $('#bepChart'); if (c) c.innerHTML = bepChartSVG(m, isDark());
+    var cs = $('#bepChartSub'); if (cs) cs.textContent = bepChartSub(m);
+    var p = $('#profitStrip'); if (p) p.innerHTML = profitStripHTML(m);
+    var t = $('#perfTable'); if (t) t.innerHTML = perfTableHTML(m);
+  }
+
+  /* --------------------------------------------------------------- renderers */
+  function renderTab(name) {
+    if (name === 'event') renderEvent();
+    else if (name === 'menu') renderMenu();
+    else if (name === 'bep') renderBEP();
+    if (window.BMPRO && BMPRO.tabRenderers && BMPRO.tabRenderers[name]) BMPRO.tabRenderers[name]();
+  }
+  function renderAll() {
+    renderHero();
+    renderTab(activeTab);
+    syncUndoButtons();
+  }
+  function showTab(name) {
+    if (!document.getElementById('tab-' + name)) name = 'event';
+    activeTab = name;
+    $$('.tab').forEach(function (t) { t.classList.toggle('on', t.getAttribute('data-tab') === name); });
+    $$('.tabpanel').forEach(function (p) { p.classList.toggle('on', p.id === 'tab-' + name); });
+    renderTab(name);
+  }
+  function updateDynamic() {
+    renderHero();
+    if (activeTab === 'event') updateEventDyn();
+    else if (activeTab === 'menu') updateMenuDyn();
+    else if (activeTab === 'bep') updateBEPDyn();
+    if (window.BMPRO && BMPRO.updateDynamic) BMPRO.updateDynamic(activeTab);
+  }
+
+  /* ---------------------------------------------------------------- actions */
+  function addFixedCost(label) {
+    apply(function (s) {
+      var ev = activeEvent(s);
+      ev.fixed.push({ id: uid('fx'), label: String(label || 'Cost').slice(0, 60), amount: 0 });
+    });
+    var rows = $$('#fixedRows .frow');
+    var last = rows[rows.length - 1];
+    if (last) { var inp = last.querySelector('[data-ff="amount"]'); if (inp) { inp.focus(); inp.select(); } }
+  }
+
+  function handleAct(a, el) {
+    var i, itemId, card;
+    if (a === 'add-item') {
+      if (state.menu.length >= LIMITS.menu) {
+        if (EDITION === 'free') openModal('menu');
+        else toast('Menu limit reached — 40 items is the cap. Remove one to add another.');
+        return true;
+      }
+      apply(function (s) { s.menu.push(blankItemData('New item')); });
+      var cards = $$('#menuList .mcard');
+      var lastc = cards[cards.length - 1];
+      if (lastc) { var nm = lastc.querySelector('.mc-name'); if (nm) { nm.focus(); nm.select(); } }
+      return true;
+    }
+    if (a === 'del-item') {
+      card = el.closest('[data-item]'); itemId = card && card.getAttribute('data-item');
+      if (!itemId) return true;
+      apply(function (s) { s.menu = s.menu.filter(function (x) { return x.id !== itemId; }); });
+      toast('Item removed');
+      return true;
+    }
+    if (a === 'add-ing' || a === 'add-pack') {
+      card = el.closest('[data-item]'); itemId = card && card.getAttribute('data-item');
+      if (!itemId) return true;
+      apply(function (s) {
+        var it = findItem(itemId); if (!it) return;
+        if (it.parts.length >= 40) { toast('40 cost lines per item is the cap.'); return; }
+        it.parts.push({ id: uid('p'), kind: a === 'add-pack' ? 'pack' : 'ing', name: a === 'add-pack' ? 'Packaging' : 'Ingredient', per: 1, unit: 'pc', packQty: 1, packCost: 0 });
+      });
+      return true;
+    }
+    if (a === 'del-part') {
+      card = el.closest('[data-item]'); itemId = card && card.getAttribute('data-item');
+      var row = el.closest('[data-part]'); var pid = row && row.getAttribute('data-part');
+      if (!itemId || !pid) return true;
+      apply(function (s) {
+        var it = findItem(itemId); if (!it) return;
+        it.parts = it.parts.filter(function (p) { return p.id !== pid; });
+      });
+      return true;
+    }
+    if (a === 'del-fixed') {
+      var fr = el.closest('[data-fixed]'); var fid = fr && fr.getAttribute('data-fixed');
+      if (!fid) return true;
+      apply(function (s) { var ev = activeEvent(s); ev.fixed = ev.fixed.filter(function (f) { return f.id !== fid; }); });
+      return true;
+    }
+    if (a === 'sample') {
+      apply(function (s) {
+        var smp = sampleState();
+        s.events = smp.events; s.menu = smp.menu; s.activeEventId = smp.activeEventId;
+        var th = s.settings.theme;
+        s.settings = smp.settings; s.settings.theme = th;
+      });
+      toast('Sample market loaded');
+      return true;
+    }
+    if (a === 'clear') {
+      apply(function (s) { var c = clearedState(s); s.events = c.events; s.activeEventId = c.activeEventId; s.menu = c.menu; });
+      toast('Cleared — Undo brings it back');
+      return true;
+    }
+    return false;
+  }
+
+  /* ---------------------------------------------------------------- events */
+  function onFieldEdit(ev) {
+    var t = ev.target;
+    if (!t || !t.getAttribute) return;
+    var el, handled = false;
+    if ((el = t.closest('[data-ef]'))) {
+      var e2 = activeEvent(), f = el.getAttribute('data-ef');
+      e2[f] = (f === 'name' || f === 'date' || f === 'venue') ? el.value : num(el.value);
+      handled = true;
+    } else if ((el = t.closest('[data-ff]'))) {
+      var fr = el.closest('[data-fixed]');
+      var fx = fr ? findFixed(fr.getAttribute('data-fixed')) : null;
+      if (fx) { var kf = el.getAttribute('data-ff'); fx[kf] = kf === 'label' ? el.value : num(el.value); handled = true; }
+    } else if ((el = t.closest('[data-f]'))) {
+      var card = el.closest('[data-item]');
+      var it = card ? findItem(card.getAttribute('data-item')) : null;
+      if (it) { var k = el.getAttribute('data-f'); it[k] = (k === 'name' || k === 'cat') ? el.value : num(el.value); handled = true; }
+    } else if ((el = t.closest('[data-pf]'))) {
+      var card2 = el.closest('[data-item]'), row = el.closest('[data-part]');
+      var it2 = card2 ? findItem(card2.getAttribute('data-item')) : null;
+      var p = (it2 && row) ? findPart(it2, row.getAttribute('data-part')) : null;
+      if (p) { var kp = el.getAttribute('data-pf'); p[kp] = (kp === 'name' || kp === 'unit' || kp === 'kind') ? el.value : num(el.value); handled = true; }
+    } else if ((el = t.closest('[data-sf]'))) {
+      var sk = el.getAttribute('data-sf');
+      state.settings[sk] = num(el.value);
+      handled = true;
+    } else if ((el = t.closest('[data-gf]'))) {
+      var gk = el.getAttribute('data-gf');
+      state.settings[gk] = num(el.value);
+      handled = true;
+    }
+    if (!handled) return;
+    if (editBase !== null) { pushUndo(editBase); editBase = null; }
+    saveState();
+    updateDynamic();
+  }
+
+  function bindEvents() {
+    document.addEventListener('focusin', function (e) {
+      var t = e.target;
+      if (!t || !t.matches) return;
+      if (t.matches('[data-ef],[data-ff],[data-f],[data-pf],[data-sf],[data-gf]')) {
+        if (editBase === null) editBase = snapshot();
+      }
+    });
+    document.addEventListener('input', onFieldEdit);
+    // A late native `change` on a blurred field must never overwrite freshly rendered state
+    // (e.g. typing a name, then switching event with the select before the field blurs).
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t || !t.matches) return;
+      if (editBase !== null && !t.matches('[data-ef],[data-ff],[data-f],[data-pf],[data-sf],[data-gf]')) editBase = null;
+    });
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var tab = t.closest('.tab');
+      if (tab) {
+        var name = tab.getAttribute('data-tab');
+        var locked = tab.classList.contains('locked');
+        showTab(name);
+        if (locked) openModal(name);
+        return;
+      }
+      if (t.id === 'modal') { closeModal(); return; }
+      if (t.closest('#modalClose') || t.closest('#modalLater')) { closeModal(); return; }
+      if (t.closest('#btnTheme')) { toggleTheme(); return; }
+      if (t.closest('#btnUndo')) { doUndo(); return; }
+      if (t.closest('#btnRedo')) { doRedo(); return; }
+      if (t.closest('#btnUpgradeTop')) { openModal('top'); return; }
+      if (t.closest('#modalUpgrade')) { if (Modal.upgrade) Modal.upgrade(); return; }
+      var up = t.closest('[data-upgrade]');
+      if (up) { openModal(up.getAttribute('data-upgrade') || ''); return; }
+      var addFx = t.closest('[data-add-fixed]');
+      if (addFx) { addFixedCost(addFx.getAttribute('data-add-fixed')); return; }
+      var act = t.closest('[data-act]');
+      if (act) { handleAct(act.getAttribute('data-act'), act, e); return; }
+    });
+    document.addEventListener('keydown', function (e) {
+      var tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      var k = (e.key || '').toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && k === 'z' && !e.shiftKey) { e.preventDefault(); doUndo(); }
+      else if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); doRedo(); }
+      else if (e.key === 'Escape') { closeModal(); }
+    });
+  }
+
+  /* -------------------------------------------------------------------- boot */
+  function updatePlanBadge() {
+    var pd = $('#planDetail');
+    if (pd) pd.textContent = EDITION === 'pro' ? ' · 40 items · 20 events' : ' · 4 items · 1 event';
+  }
+  function boot() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { raw = null; }
+    var loaded = null;
+    try { loaded = sanitizeState(raw); } catch (e2) { loaded = null; }
+    state = loaded || sampleState();
+    var th = null;
+    try { th = localStorage.getItem(THEME_KEY); } catch (e3) { th = null; }
+    if (th !== 'light' && th !== 'dark') th = state.settings.theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', th);
+    state.settings.theme = th;
+    saveState();
+    bindEvents();
+    syncThemeIcon();
+    updatePlanBadge();
+    showTab('event');
+    renderHero();
+    syncUndoButtons();
+    document.documentElement.setAttribute('data-ready', '1');
+  }
+
+  /* ------------------------------------------------------------- public API */
+  window.BM = {
+    boot: boot, edition: EDITION, limits: LIMITS, storeKey: STORE_KEY,
+    state: function () { return state; },
+    setState: function (obj) { var done = sanitizeState(obj); if (done) { state = done; editBase = null; saveState(); renderAll(); } },
+    calc: function () { return calcModel(); },
+    calcOf: function (obj) { return calcModel(obj || state); },
+    chartSVG: function (m, dark) { return bepChartSVG(m || calcModel(), !!dark); },
+    shopping: function (key) { return calcShopping(state, key); },
+    prepRows: prepRows, shoppingText: shoppingText,
+    itemEcon: itemEcon, marginBadge: marginBadge,
+    sampleState: sampleState, sanitizeState: sanitizeState, blankItemData: blankItemData,
+    apply: apply, save: saveState, undo: doUndo, redo: doRedo,
+    showTab: showTab, renderAll: renderAll, updateDynamic: updateDynamic,
+    openModal: openModal, closeModal: closeModal, toast: toast,
+    toggleTheme: toggleTheme, isDark: isDark,
+    findItem: findItem, activeEvent: function () { return activeEvent(state); },
+    money: money, nf: nf, pct: pct, fmtDate: fmtDate, esc: esc, clamp: clamp, num: num,
+    modal: Modal,
+    _cfg: { CATS: CATS, VENUES: VENUES, FIXED_PRESETS: FIXED_PRESETS }
+  };
+})();
+
+/* ==========================================================================
+   BoothMargin Free edition — upgrade modal & gating helpers
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.BM.edition !== 'free') return;
+
+  var REASONS = {
+    menu: 'Free edition holds up to 4 menu items. Pro takes 40.',
+    events: 'Free edition holds one event. Pro keeps a library of 20 for side-by-side ROI.',
+    scen: 'Weather & traffic scenarios (boom / normal / rain) plus waste are Pro.',
+    shop: 'The auto-summed shopping list is a Pro feature.',
+    reports: 'Print / PDF reports and CSV / JSON export are Pro features.',
+    compare: 'The event library and ROI comparison are Pro features.',
+    goal: 'The target net profit simulator is a Pro feature.',
+    top: 'BoothMargin Pro unlocks the whole event kit.',
+    '': 'BoothMargin Pro unlocks the whole event kit.'
+  };
+  var FEATURES = [
+    'Up to 40 menu items and 20 events side by side',
+    'Boom / normal / rain scenarios with editable multipliers',
+    'Waste &amp; spoilage factored into every unit cost',
+    'Target net profit simulator — sales, visitors, price or cost levers',
+    'Auto-summed ingredient &amp; packaging shopping list',
+    '4 print / PDF reports with the break-even chart',
+    'CSV exports (Excel-ready) &amp; JSON backup / restore'
+  ];
+
+  function open(reason) {
+    var modal = document.getElementById('modal');
+    if (!modal) return;
+    var r = document.getElementById('modalReason');
+    if (r) r.textContent = REASONS[reason] || REASONS[''];
+    var list = document.getElementById('modalList');
+    if (list) list.innerHTML = FEATURES.map(function (f) { return '<li>' + f + '</li>'; }).join('');
+    modal.hidden = false;
+    document.documentElement.classList.add('modal-open');
+    var up = document.getElementById('modalUpgrade');
+    if (up && UPGRADE_URL) {
+      // Replace the button with a real checkout link only when the seller sets UPGRADE_URL.
+      var a = document.createElement('a');
+      a.className = 'btn primary'; a.id = 'modalUpgrade'; a.textContent = 'Get BoothMargin Pro — $24';
+      a.href = UPGRADE_URL; a.target = '_blank'; a.rel = 'noopener';
+      up.parentNode.replaceChild(a, up);
+      var note = document.getElementById('upNote');
+      if (note) note.hidden = true;
+    }
+  }
+  function close() {
+    var modal = document.getElementById('modal');
+    if (modal) modal.hidden = true;
+    document.documentElement.classList.remove('modal-open');
+  }
+  function upgradeClick() {
+    if (!UPGRADE_URL) {
+      window.BM.toast('Checkout link is not set in this copy — put your Gumroad URL in UPGRADE_URL.');
+      var note = document.getElementById('upNote');
+      if (note) { note.style.color = 'var(--am)'; setTimeout(function () { note.style.color = ''; }, 1800); }
+    }
+  }
+
+  window.BM.modal.open = open;
+  window.BM.modal.close = close;
+  window.BM.modal.upgrade = upgradeClick;
+})();
+
+BM.boot();
+</script>
+</body>
+</html>
