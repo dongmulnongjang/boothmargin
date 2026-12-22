@@ -591,7 +591,7 @@ html[data-theme="light"] #toast{background:#0f1c2e;color:#fff}
       <li>Break-even traffic factor — how far sales can fall before you lose money</li>
       <li>Editable multipliers &amp; a waste / spoilage rate</li>
     </ul>
-    <button type="button" class="btn primary" data-upgrade="scen">Unlock BoothMargin Pro — $24</button>
+    <button type="button" class="btn primary" data-upgrade="scen">Unlock BoothMargin Pro — $14</button>
     <p class="hint">One-time purchase · offline single HTML file · no subscription</p>
   </div>
 </section>
@@ -605,7 +605,7 @@ html[data-theme="light"] #toast{background:#0f1c2e;color:#fff}
       <li>Prep volumes that include your waste / spoilage rate</li>
       <li>Copy list, export CSV and print the shopping checklist</li>
     </ul>
-    <button type="button" class="btn primary" data-upgrade="shop">Unlock BoothMargin Pro — $24</button>
+    <button type="button" class="btn primary" data-upgrade="shop">Unlock BoothMargin Pro — $14</button>
     <p class="hint">One-time purchase · offline single HTML file · no subscription</p>
   </div>
 </section>
@@ -620,7 +620,7 @@ html[data-theme="light"] #toast{background:#0f1c2e;color:#fff}
       <li>Event ROI comparison table &amp; bars</li>
       <li>CSV exports (UTF-8 BOM, Excel-ready) and JSON backup / restore</li>
     </ul>
-    <button type="button" class="btn primary" data-upgrade="reports">Unlock BoothMargin Pro — $24</button>
+    <button type="button" class="btn primary" data-upgrade="reports">Unlock BoothMargin Pro — $14</button>
     <p class="hint">One-time purchase · offline single HTML file · no subscription</p>
   </div>
 </section>
@@ -634,7 +634,7 @@ html[data-theme="light"] #toast{background:#0f1c2e;color:#fff}
       <li>ROI comparison table + net profit bars</li>
       <li>Rain-day net and break-even visitors for every event</li>
     </ul>
-    <button type="button" class="btn primary" data-upgrade="compare">Unlock BoothMargin Pro — $24</button>
+    <button type="button" class="btn primary" data-upgrade="compare">Unlock BoothMargin Pro — $14</button>
     <p class="hint">One-time purchase · offline single HTML file · no subscription</p>
   </div>
 </section>
@@ -648,14 +648,14 @@ html[data-theme="light"] #toast{background:#0f1c2e;color:#fff}
 <div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-card">
     <button type="button" class="iconbtn small modal-x" id="modalClose" aria-label="Close">×</button>
-    <span class="up-badge">BOOTHMARGIN PRO · $24</span>
-    <h3 id="modalTitle">Unlock the full event kit — $24 one-time</h3>
+    <span class="up-badge">BOOTHMARGIN PRO · $14</span>
+    <h3 id="modalTitle">Unlock the full event kit — $14 one-time</h3>
     <p class="lead">You hit a Free-edition limit. Pro removes it — no login, no subscription, still one HTML file that works offline.</p>
     <p class="modal-reason" id="modalReason"></p>
     <ul class="up-list" id="modalList"></ul>
-    <div class="up-price"><b>$24</b><span>one-time · no subscription · keeps working offline forever</span></div>
+    <div class="up-price"><b>$14</b><span>one-time · no subscription · keeps working offline forever</span></div>
     <div class="up-actions"><button type="button" class="btn primary" id="modalUpgrade">Get BoothMargin Pro</button><button type="button" class="btn ghost" id="modalLater">Not now</button></div>
-    <p class="up-note" id="upNote">Secure checkout on Gumroad · $24 one-time · instant download.</p>
+    <p class="up-note" id="upNote">Secure checkout on Gumroad · $14 one-time · instant download.</p>
   </div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1439,7 +1439,7 @@ window.BM_UPGRADE_URL = (typeof UPGRADE_URL === 'undefined') ? '' : UPGRADE_URL;
     return '<div class="card locked-card" id="goalLock">'
       + '<div class="card-head"><div><h3>Target net profit simulator <span class="lockmini">🔒</span></h3><p class="muted">Work backwards from the profit you want — Pro shows the sales, visitors, price change or cost cut needed to get there.</p></div></div>'
       + '<div class="tease" aria-hidden="true"><div><span>Target $350</span><b>+$109 to find</b></div><div><span>Traffic lever</span><b>+112 visitors</b></div><div><span>Price lever</span><b>+$0.77 / item</b></div></div>'
-      + '<div class="lockover"><p>Unlock the target simulator, 3 weather scenarios, shopping lists and 4 print reports with BoothMargin Pro.</p><button type="button" class="btn primary" data-upgrade="goal">Unlock Pro — $24</button></div>'
+      + '<div class="lockover"><p>Unlock the target simulator, 3 weather scenarios, shopping lists and 4 print reports with BoothMargin Pro.</p><button type="button" class="btn primary" data-upgrade="goal">Unlock Pro — $14</button></div>'
       + '</div>';
   }
 
@@ -1747,7 +1747,7 @@ window.BM_UPGRADE_URL = (typeof UPGRADE_URL === 'undefined') ? '' : UPGRADE_URL;
     if (up && UPGRADE_URL) {
       // Replace the button with a real checkout link only when the seller sets UPGRADE_URL.
       var a = document.createElement('a');
-      a.className = 'btn primary'; a.id = 'modalUpgrade'; a.textContent = 'Get BoothMargin Pro — $24';
+      a.className = 'btn primary'; a.id = 'modalUpgrade'; a.textContent = 'Get BoothMargin Pro — $14';
       a.href = UPGRADE_URL; a.target = '_blank'; a.rel = 'noopener';
       up.parentNode.replaceChild(a, up);
       var note = document.getElementById('upNote');

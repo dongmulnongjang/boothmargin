@@ -7,7 +7,7 @@ BoothMargin is a single offline HTML file for food-truck owners, pop-up shops, f
 - **No login. No upload. No subscription.** Everything runs in your browser tab.
 - **Works offline** — one HTML file, no external scripts, fonts, trackers or network calls.
 - **Free edition: up to 4 menu items and 1 event.**
-- **[BoothMargin Pro](https://csjcreative3.gumroad.com/l/boothmargin) — $24 one-time:** up to 40 menu items, a 20-event library, boom / normal / rain scenarios with waste & spoilage, a target net-profit simulator, an auto-summed ingredient & packaging shopping list, 4 printable reports, CSV export and JSON backup / restore.
+- **[BoothMargin Pro](https://csjcreative3.gumroad.com/l/boothmargin) — $14 one-time:** up to 40 menu items, a 20-event library, boom / normal / rain scenarios with waste & spoilage, a target net-profit simulator, an auto-summed ingredient & packaging shopping list, 4 printable reports, CSV export and JSON backup / restore.
 
 > Live demo (GitHub Pages): `https://dongmulnongjang.github.io/boothmargin/`
 > Local: download `index.html` and double-click it. That's it.
@@ -58,7 +58,7 @@ With the built-in sample (Saturday Farmers Market · 5 h · 520 visitors · 24% 
 - Sample market · Clear everything · 60-step Undo / Redo · dark & light theme · autosave in this browser (localStorage)
 - 100% offline, single file, no external requests, no dead links
 
-## Features — Pro ($24 one-time)
+## Features — Pro ($14 one-time)
 
 - **Up to 40 menu items · 20 events** in a library (duplicate / delete / switch; events share the menu so you can compare venues)
 - **Scenarios tab:** boom / normal / rain multipliers, waste & spoilage %, scenario cards, net-profit bar chart, insight card with break-even traffic factor and rain shortfall
@@ -82,7 +82,7 @@ The single `var UPGRADE_URL` line near the top of the script in `index.html` hol
 
 ## Free vs Pro
 
-| | Free | Pro — $24 one-time |
+| | Free | Pro — $14 one-time |
 |---|---|---|
 | Menu items · events | 4 · 1 | 40 · 20 |
 | Pack-based costs, margins, card fees, fixed costs | ✓ | ✓ |
